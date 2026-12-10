@@ -3,567 +3,678 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            var s = localStorage.getItem("color-scheme");
+            if (s === "light" || s === "dark") {
+                document.querySelector('meta[name="color-scheme"]').content = s;
+            }
+        } catch (e) {}
+    </script>
     <title>NavanCore | Soluciones Integrales en Tecnología</title>
-    
-    <!-- FAVICON PARA PESTAÑAS Y BÚSQUEDA DE GOOGLE -->
+
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="apple-touch-icon" href="assets/logo.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
 
-    <style>
-        :root {
-            --bg-black: #030305;
-            --bg-card: #0a0d14;
-            --bg-card-hover: #121722;
-            --text-white: #ffffff;
-            --text-muted: #94a3b8;
-            --border-dark: rgba(255, 255, 255, 0.1);
-            --whatsapp-green: #25D366;
-            --font-tech: 'Orbitron', 'Plus Jakarta Sans', sans-serif;
-            --font-sans: 'Plus Jakarta Sans', sans-serif;
-            --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-sans); scroll-behavior: smooth; }
-        body { background-color: var(--bg-black); color: var(--text-white); overflow-x: hidden; line-height: 1.6; position: relative; }
-
-        #ambientCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; opacity: 0.9; }
-        section, nav, footer, .cart-drawer, .image-modal-overlay, .service-modal-overlay, .whatsapp-float { position: relative; z-index: 1; }
-        
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-black); }
-        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
-
-        .container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
-
-        /* NAVBAR */
-        .navbar {
-            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; padding: 1.2rem 0;
-            backdrop-filter: blur(16px); background: linear-gradient(90deg, rgba(88, 28, 135, 0.25) 0%, rgba(5, 7, 12, 0.88) 45%, rgba(153, 27, 27, 0.22) 100%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
-        }
-        .navbar-container { display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-family: var(--font-tech); font-size: 1.5rem; font-weight: 800; color: var(--text-white); text-decoration: none; letter-spacing: 1.5px; z-index: 1001; text-shadow: 0 0 12px rgba(168, 85, 247, 0.35); }
-        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
-        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; font-weight: 400; transition: var(--transition); }
-        .nav-links a:hover { color: var(--text-white); }
-        
-        .nav-actions { display: flex; align-items: center; gap: 1.2rem; z-index: 1001; }
-        .cart-icon-btn, .hamburger-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-dark); color: var(--text-white); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: var(--transition); }
-        .cart-icon-btn:hover, .hamburger-btn:hover { background: rgba(255, 255, 255, 0.15); transform: scale(1.05); }
-        .hamburger-btn { display: none; font-size: 1.1rem; }
-        .cart-badge { position: absolute; top: -4px; right: -4px; background: var(--text-white); color: #000; font-weight: 700; font-size: 0.7rem; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-
-        .nav-menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); z-index: 998; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
-        .nav-menu-overlay.active { opacity: 1; pointer-events: all; }
-
-        /* HERO SECTION */
-        .hero { min-height: 100vh; padding: 8rem 0 4rem; display: flex; align-items: center; position: relative; background: transparent; overflow: hidden; }
-        .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: center; width: 100%; }
-        .hero-badge { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.75rem; letter-spacing: 1.5px; font-weight: 600; margin-bottom: 1.5rem; }
-        .hero-badge .dot { width: 6px; height: 6px; background-color: #3b82f6; border-radius: 50%; box-shadow: 0 0 10px #3b82f6; }
-        .hero-title { font-family: var(--font-tech); font-size: 2.6rem; font-weight: 800; line-height: 1.1; color: var(--text-white); margin-bottom: 1.8rem; letter-spacing: 1px; text-shadow: 0 0 20px rgba(168, 85, 247, 0.25); }
-        .hero-subtitle { color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; margin-bottom: 2.5rem; max-width: 480px; font-weight: 300; }
-        .hero-buttons { display: flex; gap: 1rem; align-items: center; margin-bottom: 3rem; flex-wrap: wrap; }
-        .btn-white { background: var(--text-white); color: #000; padding: 0.9rem 1.8rem; border-radius: 50px; font-weight: 600; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: var(--transition); }
-        .btn-white:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15); }
-        .btn-outline-dark { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-dark); color: var(--text-white); padding: 0.9rem 1.8rem; border-radius: 50px; font-weight: 500; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; transition: var(--transition); }
-        .btn-outline-dark:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
-        .hero-subtag { font-size: 0.75rem; color: rgba(255, 255, 255, 0.4); letter-spacing: 2px; text-transform: uppercase; }
-
-        .showcase-container { position: relative; display: flex; justify-content: center; align-items: center; height: 480px; }
-        .ambient-glow { position: absolute; width: 420px; height: 420px; background: radial-gradient(circle, rgba(147, 51, 234, 0.35) 0%, rgba(59, 130, 246, 0.15) 40%, rgba(0, 0, 0, 0) 70%); border-radius: 50%; filter: blur(50px); z-index: 1; animation: pulseGlow 6s ease-in-out infinite alternate; }
-        @keyframes pulseGlow { 0% { transform: scale(0.95); opacity: 0.7; } 100% { transform: scale(1.15); opacity: 1; } }
-        .levitating-group { position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-        .device-laptop { width: 380px; height: auto; position: absolute; left: -10px; bottom: 60px; z-index: 2; filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.85)); animation: levitateLaptop 7s ease-in-out infinite; }
-        .device-airpods { width: 120px; height: auto; position: absolute; right: 110px; bottom: 75px; z-index: 4; filter: drop-shadow(0 20px 25px rgba(0, 0, 0, 0.9)); animation: levitateAirpods 5s ease-in-out infinite; }
-        .device-phone { width: 130px; height: auto; position: absolute; right: -10px; bottom: 85px; z-index: 3; filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.9)); animation: levitatePhone 6s ease-in-out infinite; }
-        @keyframes levitateLaptop { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-18px) rotate(-1.5deg); } }
-        @keyframes levitateAirpods { 0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); } 50% { transform: translateY(-25px) rotate(4deg) scale(1.04); } }
-        @keyframes levitatePhone { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(2deg); } }
-        .floor-shadow { position: absolute; bottom: 25px; width: 85%; height: 25px; background: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; z-index: 1; animation: shadowScale 6s ease-in-out infinite; }
-        @keyframes shadowScale { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(0.85); opacity: 0.4; } }
-
-        /* CATÁLOGO DE PRODUCTOS */
-        .catalog-section { padding: 5rem 0; background: rgba(5, 7, 12, 0.65); backdrop-filter: blur(10px); border-top: 1px solid var(--border-dark); }
-        .catalog-header { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem; }
-        .catalog-top-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
-        .catalog-title-group { max-width: 600px; }
-        .section-tag { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: #3b82f6; font-weight: 600; display: block; margin-bottom: 0.5rem; }
-        .section-title { font-family: var(--font-tech); font-size: 2.5rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.5rem; }
-        .section-subtitle { color: var(--text-muted); font-size: 0.95rem; }
-
-        .category-filters { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
-        .filter-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-dark); color: var(--text-muted); padding: 0.6rem 1.2rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
-        .filter-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--text-white); }
-        .filter-btn.active { background: #3b82f6; border-color: #3b82f6; color: #ffffff; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); }
-        .filter-btn.disabled { opacity: 0.5; cursor: not-allowed; border-style: dashed; }
-        .filter-btn.disabled:hover { background: rgba(255, 255, 255, 0.05); color: var(--text-muted); }
-
-        .search-container { position: relative; min-width: 280px; }
-        .search-container input { width: 100%; padding: 0.85rem 1rem 0.85rem 2.8rem; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-dark); border-radius: 50px; color: var(--text-white); font-size: 0.9rem; outline: none; transition: var(--transition); }
-        .search-container input:focus { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 15px rgba(255, 255, 255, 0.05); }
-        .search-icon { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; pointer-events: none; }
-
-        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.8rem; }
-        .product-card { background: rgba(10, 13, 20, 0.75); backdrop-filter: blur(12px); border: 1px solid var(--border-dark); border-radius: 16px; padding: 1.5rem; transition: var(--transition); display: flex; flex-direction: column; justify-content: space-between; }
-        .product-card:hover { background: var(--bg-card-hover); border-color: rgba(168, 85, 247, 0.3); transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
-        
-        .product-img-wrapper { position: relative; width: 100%; height: 180px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.2rem; background: rgba(255, 255, 255, 0.02); border-radius: 12px; padding: 1rem; overflow: hidden; }
-        
-        /* RESTAURADO: Animación de flotación desincronizada para productos */
-        .product-img { 
-            max-width: 100%; 
-            max-height: 100%; 
-            object-fit: contain; 
-            animation: gentleLevitate 2s ease-in-out infinite alternate; 
-            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5)); 
-        }
-        
-        .product-card:nth-child(even) .product-img {
-            animation-duration: 4.6s;
-            animation-delay: 0.4s;
-        }
-
-        .product-card:nth-child(3n) .product-img {
-            animation-duration: 3.8s;
-            animation-delay: 0.8s;
-        }
-
-        @keyframes gentleLevitate {
-            0% { transform: translateY(0px); }
-            100% { transform: translateY(-8px); }
-        }
-        
-        .zoom-btn { position: absolute; top: 8px; right: 8px; background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-white); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.75rem; opacity: 0.8; transition: var(--transition); z-index: 10; }
-        .zoom-btn:hover { opacity: 1; background: rgba(255, 255, 255, 0.25); transform: scale(1.1); }
-
-        .product-category { font-size: 0.72rem; color: #3b82f6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.4rem; font-weight: 600; }
-        .product-name { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.8rem; color: var(--text-white); line-height: 1.3; }
-        .product-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-        .product-price { font-size: 1.2rem; font-weight: 700; color: var(--text-white); }
-        
-        .add-btn { background: rgba(255, 255, 255, 0.1); border: none; color: var(--text-white); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
-        .add-btn:hover { background: var(--text-white); color: #000; }
-
-        /* SECCIÓN DE SERVICIOS INTEGRALES */
-        .servicios-section { padding: 6rem 0; background: rgba(5, 7, 12, 0.7); backdrop-filter: blur(12px); border-top: 1px solid var(--border-dark); position: relative; }
-        .servicios-header { text-align: center; max-width: 820px; margin: 0 auto 4rem; }
-        .servicios-header .section-title { font-size: 2.8rem; margin-top: 0.4rem; margin-bottom: 1.2rem; }
-        .servicios-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin-bottom: 4rem; }
-
-        .servicio-card { background: rgba(10, 13, 20, 0.8); border: 1px solid var(--border-dark); border-radius: 24px; padding: 2.5rem 2rem; position: relative; overflow: hidden; transition: var(--transition); display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
-        .servicio-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #3b82f6, #a855f7); opacity: 0; transition: var(--transition); }
-        
-        /* MEJORA: Imágenes de servicios más grandes y proporcionales */
-        .servicio-img-container { 
-            width: 100%; 
-            height: 220px; 
-            margin-bottom: 1.5rem; 
-            position: relative; 
-            border-radius: 16px; 
-            overflow: hidden; 
-            background: rgba(0,0,0,0.2); 
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-        
-        .servicio-img-container img { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: cover; 
-            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        
-        .servicio-card-title { font-size: 1.5rem; font-weight: 700; color: var(--text-white); margin-bottom: 1rem; font-family: var(--font-tech); }
-        .servicio-card-desc { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; flex-grow: 1; }
-        
-        .btn-mas-detalles { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: var(--text-white); padding: 0.6rem 1.2rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; pointer-events: none; transition: var(--transition); }
-
-        .servicio-card:hover { background: var(--bg-card-hover); border-color: rgba(168, 85, 247, 0.4); transform: translateY(-8px); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); }
-        .servicio-card:hover::before { opacity: 1; }
-        .servicio-card:hover .btn-mas-detalles { background: #3b82f6; border-color: #3b82f6; }
-        
-        /* Efecto de zoom sutil en la imagen del servicio al hacer hover */
-        .servicio-card:hover .servicio-img-container img { transform: scale(1.05); }
-
-        .servicios-cta { display: flex; justify-content: center; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
-
-        /* SECCIÓN CONTACTO */
-        .contacto-section { padding: 5rem 0; background: transparent; border-top: 1px solid var(--border-dark); }
-        .contacto-card { background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(3, 3, 5, 0.95) 100%); border: 1px solid var(--border-dark); border-radius: 24px; padding: 3.5rem; display: grid; grid-template-columns: 1fr 1.1fr; gap: 3.5rem; align-items: center; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
-        .contact-channels { display: flex; flex-direction: column; }
-        .contact-channel-item { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-decoration: none; color: var(--text-white); transition: var(--transition); }
-        .contact-channel-item:last-child { border-bottom: none; }
-        .contact-channel-item:hover { padding-left: 0.5rem; }
-        .contact-channel-left { display: flex; align-items: center; gap: 1.2rem; }
-        .contact-icon { color: #3b82f6; font-size: 1.3rem; width: 42px; height: 42px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; }
-        .contact-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 600; }
-        .contact-val { font-weight: 700; font-size: 1.05rem; }
-
-        /* FOOTER */
-        .footer { padding: 2.5rem 0; border-top: 1px solid var(--border-dark); background: rgba(2, 2, 3, 0.9); font-size: 0.85rem; color: var(--text-muted); }
-        .footer-container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-
-        /* MODALES */
-        .image-modal-overlay, .service-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: var(--transition); padding: 1.5rem; }
-        .image-modal-overlay.active, .service-modal-overlay.active { opacity: 1; pointer-events: all; }
-        
-        .image-modal-container { position: relative; max-width: 90vw; max-height: 85vh; display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .image-modal-container img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .modal-caption { margin-top: 1.2rem; font-size: 1.15rem; font-weight: 600; color: var(--text-white); }
-
-        /* MODAL DE SERVICIOS */
-        .service-modal-container { 
-            position: relative; width: 100%; max-width: 600px; background: rgba(10, 13, 20, 0.95); 
-            border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 20px; padding: 2.5rem; 
-            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
-            max-height: 85vh; display: flex; flex-direction: column; 
-        }
-        .service-modal-header { border-bottom: 1px solid var(--border-dark); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-shrink: 0; }
-        .service-modal-title { font-family: var(--font-tech); font-size: 1.8rem; color: var(--text-white); }
-        
-        .service-modal-content { color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; overflow-y: auto; padding-right: 0.5rem; }
-        
-        .service-detail-list { list-style: none; margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-        .service-detail-list li { background: rgba(255,255,255,0.03); border: 1px solid var(--border-dark); padding: 1rem; border-radius: 12px; }
-        .service-detail-list li h4 { color: var(--text-white); font-size: 1.05rem; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem; }
-        .service-detail-list li h4 i { color: #3b82f6; }
-
-        .close-modal-btn { position: absolute; top: 15px; right: 15px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--text-white); font-size: 1.5rem; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
-        .close-modal-btn:hover { background: rgba(255, 255, 255, 0.3); transform: scale(1.08); }
-        .image-modal-container .close-modal-btn { top: -50px; right: -10px; }
-
-        /* CARRITO Y MÓVIL */
-        .cart-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 2000; opacity: 0; pointer-events: none; transition: var(--transition); }
-        .cart-overlay.active { opacity: 1; pointer-events: all; }
-        .cart-drawer { position: fixed; top: 0; right: -420px; width: 400px; height: 100%; background: #090c14; border-left: 1px solid var(--border-dark); z-index: 2001; transition: var(--transition); display: flex; flex-direction: column; padding: 2rem; }
-        .cart-drawer.active { right: 0; }
-        .cart-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-dark); }
-        .close-cart { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
-        .cart-items { flex-grow: 1; overflow-y: auto; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 1rem; }
-        .cart-item { display: flex; align-items: center; gap: 1rem; background: rgba(255, 255, 255, 0.03); padding: 0.8rem; border-radius: 12px; border: 1px solid var(--border-dark); }
-        .cart-item img { width: 50px; height: 50px; object-fit: contain; }
-        .cart-item-info { flex-grow: 1; }
-        .cart-item-title { font-size: 0.9rem; font-weight: 600; }
-        .cart-item-price { font-size: 0.85rem; color: var(--text-muted); }
-        .remove-item { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem; padding: 0.4rem; }
-        .cart-footer { border-top: 1px solid var(--border-dark); padding-top: 1.5rem; }
-        .cart-total-row { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; }
-        
-        .btn-whatsapp-checkout { width: 100%; background: var(--whatsapp-green); color: #ffffff; border: none; padding: 1rem; border-radius: 50px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.6rem; transition: var(--transition); }
-        .btn-whatsapp-checkout:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(37, 211, 102, 0.25); }
-
-        .btn-email-servicio { background: rgba(255,255,255,0.05); border: 1px solid var(--border-dark); color: var(--text-white); padding: 1rem 2rem; border-radius: 50px; font-weight: 700; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; transition: var(--transition); }
-        .btn-email-servicio:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
-
-        .whatsapp-float { position: fixed; bottom: 2rem; right: 2rem; width: 54px; height: 54px; background-color: var(--whatsapp-green); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4); z-index: 999; text-decoration: none; transition: var(--transition); }
-        .whatsapp-float:hover { transform: scale(1.1); }
-
-        @media (max-width: 992px) {
-            .hero-grid { grid-template-columns: 1fr; text-align: center; } .hero-subtitle { margin: 0 auto 2.5rem; } .hero-buttons { justify-content: center; } .hamburger-btn { display: flex; }
-            .nav-links { position: fixed; top: 0; left: -300px; width: 280px; height: 100vh; background: #090c14; border-right: 1px solid var(--border-dark); flex-direction: column; padding: 6rem 2rem 2rem; gap: 1.8rem; z-index: 999; transition: transform 0.45s cubic-bezier(0.68, -0.55, 0.265, 1.55); box-shadow: 10px 0 30px rgba(0, 0, 0, 0.8); }
-            .nav-links.active { transform: translateX(300px); }
-            .device-laptop { width: 280px; left: 10px; } .device-airpods { width: 90px; right: 90px; } .device-phone { width: 100px; right: 10px; }
-            .cart-drawer { width: 100%; right: -100%; } .contacto-card { grid-template-columns: 1fr; padding: 2.5rem; gap: 2rem; }
-            .catalog-top-row { flex-direction: column; align-items: flex-start; } .search-container { width: 100%; }
-        }
-        @media (max-width: 768px) { .hero-title { font-size: 2.8rem; } .section-title { font-size: 2rem; } .servicios-grid { grid-template-columns: 1fr; } }
-        @media (max-width: 576px) { .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; } .product-card { padding: 1rem; } .product-img-wrapper { height: 140px; padding: 0.5rem; } .product-name { font-size: 0.92rem; } .add-btn { width: 34px; height: 34px; } }
-    </style>
+    <!-- Cliente Supabase JS (se activa automáticamente al configurar URL/Key en js/supabase-config.js o admin.html) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase-config.js" defer></script>
+    <script src="js/store.js" defer></script>
 </head>
 <body>
 
-    <canvas id="ambientCanvas"></canvas>
+    <canvas id="ambientCanvas" aria-hidden="true"></canvas>
     <div class="nav-menu-overlay" id="navMenuOverlay"></div>
 
-    <nav class="navbar">
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar" aria-label="Navegación principal">
         <div class="container navbar-container">
-            <a href="#" class="logo">NavanCore</a>
+            <a href="#inicio" class="logo">
+                <img src="assets/logo.png" alt="" class="logo-mark" width="30" height="30">
+                <span>NavanCore</span>
+            </a>
+
             <ul class="nav-links" id="navLinks">
-                <li><a href="#productos">Productos</a></li>
+                <li><a href="#productos" class="nav-active">Catálogo</a></li>
+                <li><a href="mayorista.html">Catálogo Mayorista</a></li>
                 <li><a href="#servicios">Servicios</a></li>
                 <li><a href="#contacto">Contacto</a></li>
             </ul>
+
             <div class="nav-actions">
-                <button class="cart-icon-btn" id="openCartBtn" title="Ver Carrito"><i class="fa-solid fa-bag-shopping"></i><span class="cart-badge" id="cartBadge">0</span></button>
-                <button class="hamburger-btn" id="hamburgerBtn" title="Menú de Navegación"><i class="fa-solid fa-bars"></i></button>
+                <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Cambiar Modo Brillo / Modo Noche">
+                    <span class="theme-icon-to-light">
+                        <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                        <span class="theme-label-text">Brillo</span>
+                        <span class="sr-only">Cambiar a Modo Brillo</span>
+                    </span>
+                    <span class="theme-icon-to-dark">
+                        <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                        <span class="theme-label-text">Noche</span>
+                        <span class="sr-only">Cambiar a Modo Noche</span>
+                    </span>
+                </button>
+                <button type="button" class="icon-btn" id="openCartBtn" aria-label="Ver Carrito" title="Ver Carrito">
+                    <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+                <button type="button" class="icon-btn hamburger-btn" id="hamburgerBtn" aria-label="Menú de Navegación" aria-expanded="false" aria-controls="navLinks">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
     </nav>
 
-    <section class="hero" id="inicio">
-        <div class="container hero-grid">
-            <div class="hero-content">
-                <div class="hero-badge"><span class="dot"></span><span>TECNOLOGÍA CON INTENCIÓN</span></div>
-                <h1 class="hero-title">Bienvenido a NavanCore</h1>
-                <p class="hero-subtitle">Soluciones integrales en tecnología. Desde accesorios y equipos de alto rendimiento, hasta desarrollo de sistemas corporativos y seguridad electrónica.</p>
-                <div class="hero-buttons">
-                    <a href="#productos" class="btn-white">Catálogo <i class="fa-solid fa-arrow-down"></i></a>
-                    <a href="#servicios" class="btn-outline-dark">Ver Servicios <i class="fa-solid fa-gear" style="font-size:0.8rem;"></i></a>
-                </div>
-                <div class="hero-subtag">— PRODUCTOS · SERVICIOS INTEGRALES</div>
-            </div>
-            <div class="showcase-container">
-                <div class="ambient-glow"></div>
-                <div class="levitating-group">
-                    <img src="assets/laptops.png" alt="Laptop NavanCore" class="device-laptop">
-                    <img src="assets/airpod.png" alt="AirPods NavanCore" class="device-airpods">
-                    <img src="assets/phone.png" alt="Teléfono NavanCore" class="device-phone">
-                </div>
-                <div class="floor-shadow"></div>
-            </div>
-        </div>
-    </section>
-
-    <section class="catalog-section" id="productos">
-        <div class="container">
-            <div class="catalog-header">
-                <div class="catalog-top-row">
-                    <div class="catalog-title-group">
-                        <span class="section-tag">02 INVENTARIO ONLINE</span>
-                        <h2 class="section-title">Nuestros Productos</h2>
-                        <p class="section-subtitle">Explora nuestro catálogo por categoría para encontrar lo que necesitas rápidamente.</p>
+    <main>
+        <!-- HERO ORIGINAL -->
+        <section class="hero" id="inicio">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge"><span class="dot" aria-hidden="true"></span><span>TECNOLOGÍA CON INTENCIÓN</span></div>
+                    <h1 class="hero-title">Bienvenido a NavanCore</h1>
+                    <p class="hero-subtitle">Soluciones integrales en tecnología. Desde accesorios y equipos de alto rendimiento, hasta desarrollo de sistemas corporativos y seguridad electrónica.</p>
+                    <div class="hero-buttons">
+                        <a href="#productos" class="btn-white">Catálogo <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+                        <a href="#servicios" class="btn-outline-dark">Ver Servicios <i class="fa-solid fa-gear" style="font-size:0.8rem;" aria-hidden="true"></i></a>
                     </div>
-                    <div class="search-container">
-                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                        <input type="text" id="searchInput" placeholder="Buscar por nombre..." oninput="filterProductsByName()">
+                    <div class="hero-subtag">— PRODUCTOS · SERVICIOS INTEGRALES</div>
+                </div>
+                <div class="showcase-container">
+                    <div class="ambient-glow" aria-hidden="true"></div>
+                    <div class="levitating-group">
+                        <img src="assets/laptops.png" alt="Laptop NavanCore" class="device-laptop" fetchpriority="high">
+                        <img src="assets/airpod.png" alt="AirPods NavanCore" class="device-airpods" fetchpriority="high">
+                        <img src="assets/phone.png" alt="Teléfono NavanCore" class="device-phone" fetchpriority="high">
+                    </div>
+                    <div class="floor-shadow" aria-hidden="true"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATÁLOGO NORMAL (LIMPIO, SIN PRECIOS MAYORISTAS NI ETIQUETAS) -->
+        <section class="catalog-section" id="productos">
+            <div class="container">
+                <div class="catalog-header">
+                    <div class="catalog-top-row">
+                        <div class="catalog-title-group">
+                            <span class="section-tag">02 INVENTARIO ONLINE</span>
+                            <h2 class="section-title">Nuestros Productos</h2>
+                            <p class="section-subtitle">Explora nuestro catálogo por categoría para encontrar lo que necesitas rápidamente.</p>
+                        </div>
+                        <div class="search-container">
+                            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                            <input type="search" id="searchInput" placeholder="Buscar por nombre..." aria-label="Buscar productos" oninput="applyFilters()">
+                        </div>
+                    </div>
+
+                    <div class="category-filters" id="categoryFilters" role="tablist" aria-label="Categorías de productos"></div>
+                </div>
+
+                <div class="products-grid" id="productsGrid"></div>
+            </div>
+        </section>
+
+        <!-- SERVICIOS PROFESIONALES CON VIDEOS EN BUCLE -->
+        <section class="servicios-section" id="servicios">
+            <div class="container">
+                <div class="servicios-header">
+                    <span class="section-tag">03 SOLUCIONES CORPORATIVAS Y TÉCNICAS</span>
+                    <h2 class="section-title">Servicios Profesionales</h2>
+                    <p class="section-subtitle">Nos enfocamos en brindar soluciones robustas. Haz clic en cada servicio para conocer los detalles de lo que ofrecemos.</p>
+                </div>
+
+                <div class="servicios-grid">
+                    <article class="servicio-card" tabindex="0" role="button" onclick="openServiceModal('soporte')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceModal('soporte');}">
+                        <div class="servicio-media-container">
+                            <video class="service-loop-video" autoplay muted loop playsinline preload="metadata" poster="assets/carrusel/servicio-soporte.png">
+                                <source src="assets/videos/servicio-soporte.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <h3 class="servicio-card-title">Soporte y Laptops</h3>
+                        <p class="servicio-card-desc">Evaluación rigurosa, mantenimiento y reparación de computadoras. Compramos o vendemos equipos.</p>
+                        <span class="btn-mas-detalles">Ver detalles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                    </article>
+
+                    <article class="servicio-card" tabindex="0" role="button" onclick="openServiceModal('camaras')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceModal('camaras');}">
+                        <div class="servicio-media-container">
+                            <video class="service-loop-video" autoplay muted loop playsinline preload="metadata" poster="assets/carrusel/servicio-camaras.png">
+                                <source src="assets/videos/servicio-camaras.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <h3 class="servicio-card-title">Seguridad CCTV</h3>
+                        <p class="servicio-card-desc">Instalación profesional de sistemas de cámaras de seguridad con monitoreo remoto en tiempo real.</p>
+                        <span class="btn-mas-detalles">Ver detalles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                    </article>
+
+                    <article class="servicio-card" tabindex="0" role="button" onclick="openServiceModal('sistemas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceModal('sistemas');}">
+                        <div class="servicio-media-container">
+                            <video class="service-loop-video" autoplay muted loop playsinline preload="metadata" poster="assets/carrusel/servicio-sistemas.png">
+                                <source src="assets/videos/servicio-sistemas.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        <h3 class="servicio-card-title">Desarrollo y Sistemas</h3>
+                        <p class="servicio-card-desc">Creación de sistemas de facturación corporativa, inventario y desarrollo con bases de datos Oracle.</p>
+                        <span class="btn-mas-detalles">Ver detalles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                    </article>
+                </div>
+
+                <div class="servicios-cta">
+                    <a href="https://wa.me/50582098719?text=Hola%20NavanCore,%20me%20gustar%C3%ADa%20cotizar%20un%20servicio%20con%20ustedes." target="_blank" rel="noopener noreferrer" class="btn-whatsapp-checkout" style="width:auto; padding:0.95rem 2rem;">
+                        <i class="fa-brands fa-whatsapp" style="font-size:1.2rem;" aria-hidden="true"></i> Cotizar por WhatsApp
+                    </a>
+                    <a href="mailto:navancoreoficial@gmail.com?subject=Cotizaci%C3%B3n%20de%20Servicio" class="btn-email-servicio">
+                        <i class="fa-regular fa-envelope" style="font-size:1.15rem;" aria-hidden="true"></i> Enviar correo
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN CONTACTO (INFO PERSONAL INTACTA) -->
+        <section class="contacto-section" id="contacto">
+            <div class="container">
+                <div class="contacto-card">
+                    <div>
+                        <span class="section-tag">08 HABLEMOS</span>
+                        <h2 class="section-title">Tu siguiente decisión empieza aquí.</h2>
+                        <p class="section-subtitle" style="margin-top: 1rem;">Cuéntanos qué necesitas. Te respondemos de manera inmediata por el canal que prefieras.</p>
+                    </div>
+                    <div class="contact-channels">
+                        <a href="https://wa.me/50582098719" target="_blank" rel="noopener noreferrer" class="contact-channel-item">
+                            <div class="contact-channel-left">
+                                <div class="contact-icon"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></div>
+                                <div>
+                                    <div class="contact-label">WHATSAPP / TELÉFONO</div>
+                                    <div class="contact-val">+505 8209 8719</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.85rem; color:var(--text-muted);" aria-hidden="true"></i>
+                        </a>
+                        <a href="mailto:navancoreoficial@gmail.com" class="contact-channel-item">
+                            <div class="contact-channel-left">
+                                <div class="contact-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></div>
+                                <div>
+                                    <div class="contact-label">CORREO ELECTRÓNICO</div>
+                                    <div class="contact-val">navancoreoficial@gmail.com</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.85rem; color:var(--text-muted);" aria-hidden="true"></i>
+                        </a>
+                        <a href="https://facebook.com/NavanCore" target="_blank" rel="noopener noreferrer" class="contact-channel-item">
+                            <div class="contact-channel-left">
+                                <div class="contact-icon"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></div>
+                                <div>
+                                    <div class="contact-label">FACEBOOK</div>
+                                    <div class="contact-val">NavanCore</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.85rem; color:var(--text-muted);" aria-hidden="true"></i>
+                        </a>
                     </div>
                 </div>
-                
-                <div class="category-filters" id="categoryFilters">
-                    <button class="filter-btn active" onclick="setCategory('Todos', this)">Todos</button>
-                    <button class="filter-btn" onclick="setCategory('Audio', this)">Audio</button>
-                    <button class="filter-btn" onclick="setCategory('Cables', this)">Cables</button>
-                    <button class="filter-btn" onclick="setCategory('Cargadores', this)">Cargadores</button>
-                    <button class="filter-btn" onclick="setCategory('Accesorios', this)">Otros Accesorios</button>
-                    <button class="filter-btn" onclick="setCategory('Laptops', this)">Laptops</button>
-                    <button class="filter-btn" onclick="setCategory('Cámaras', this)">Cámaras</button>
-                    <button class="filter-btn disabled" onclick="alert('¡Muy pronto tendremos teléfonos disponibles para ti!')" title="Próximamente">Teléfonos (Muy pronto)</button>
-                </div>
             </div>
-            <div class="products-grid" id="productsGrid"></div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <section class="servicios-section" id="servicios">
-        <div class="container">
-            <div class="servicios-header">
-                <span class="section-tag">03 SOLUCIONES CORPORATIVAS Y TÉCNICAS</span>
-                <h2 class="section-title">Servicios Profesionales</h2>
-                <p class="section-subtitle">Nos enfocamos en brindar soluciones robustas. Haz clic en cada servicio para conocer los detalles de lo que ofrecemos.</p>
-            </div>
-
-            <div class="servicios-grid">
-                <div class="servicio-card" onclick="openServiceModal('soporte')">
-                    <div class="servicio-img-container"><img src="assets/carrusel/servicio-soporte.png" alt="Soporte Técnico" onerror="this.src='https://via.placeholder.com/400x220/0a0d14/3b82f6?text=Laptop'"></div>
-                    <h3 class="servicio-card-title">Soporte y Laptops</h3>
-                    <p class="servicio-card-desc">Evaluación rigurosa, mantenimiento y reparación de computadoras. Compramos o vendemos equipos.</p>
-                    <span class="btn-mas-detalles">Ver detalles <i class="fa-solid fa-arrow-right"></i></span>
-                </div>
-
-                <div class="servicio-card" onclick="openServiceModal('camaras')">
-                    <div class="servicio-img-container"><img src="assets/carrusel/servicio-camaras.png" alt="Cámaras de Seguridad" onerror="this.src='https://via.placeholder.com/400x220/0a0d14/3b82f6?text=Cámaras'"></div>
-                    <h3 class="servicio-card-title">Seguridad CCTV</h3>
-                    <p class="servicio-card-desc">Instalación profesional de sistemas de cámaras de seguridad con monitoreo remoto en tiempo real.</p>
-                    <span class="btn-mas-detalles">Ver detalles <i class="fa-solid fa-arrow-right"></i></span>
-                </div>
-
-                <div class="servicio-card" onclick="openServiceModal('sistemas')">
-                    <div class="servicio-img-container"><img src="assets/carrusel/servicio-sistemas.png" alt="Desarrollo Web" onerror="this.src='https://via.placeholder.com/400x220/0a0d14/3b82f6?text=Código'"></div>
-                    <h3 class="servicio-card-title">Desarrollo y Sistemas</h3>
-                    <p class="servicio-card-desc">Creación de sistemas de facturación corporativa, inventario y desarrollo con bases de datos Oracle.</p>
-                    <span class="btn-mas-detalles">Ver detalles <i class="fa-solid fa-arrow-right"></i></span>
-                </div>
-            </div>
-
-            <div class="servicios-cta">
-                <a href="https://wa.me/50582098719?text=Hola%20NavanCore,%20me%20gustar%C3%ADa%20cotizar%20un%20servicio%20con%20ustedes." target="_blank" class="btn-whatsapp-checkout" style="width: auto; padding: 1rem 2rem;">
-                    <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i> Cotizar por WhatsApp
-                </a>
-                <a href="mailto:navancoreoficial@gmail.com?subject=Cotización%20de%20Servicio" class="btn-email-servicio">
-                    <i class="fa-regular fa-envelope" style="font-size: 1.2rem;"></i> Enviar correo
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <section class="contacto-section" id="contacto">
-        <div class="container">
-            <div class="contacto-card">
-                <div>
-                    <span class="section-tag">08 HABLEMOS</span>
-                    <h2 class="section-title">Tu siguiente decisión empieza aquí.</h2>
-                    <p class="section-subtitle" style="margin-top: 1rem;">Cuéntanos qué necesitas. Te respondemos de manera inmediata por el canal que prefieras.</p>
-                </div>
-                <div class="contact-channels">
-                    <a href="https://wa.me/50582098719" target="_blank" class="contact-channel-item">
-                        <div class="contact-channel-left"><div class="contact-icon"><i class="fa-brands fa-whatsapp"></i></div><div><div class="contact-label">WHATSAPP / TELÉFONO</div><div class="contact-val">+505 8209 8719</div></div></div><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.85rem; color: var(--text-muted);"></i>
-                    </a>
-                    <a href="mailto:navancoreoficial@gmail.com" class="contact-channel-item">
-                        <div class="contact-channel-left"><div class="contact-icon"><i class="fa-regular fa-envelope"></i></div><div><div class="contact-label">CORREO ELECTRÓNICO</div><div class="contact-val">navancoreoficial@gmail.com</div></div></div><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.85rem; color: var(--text-muted);"></i>
-                    </a>
-                    <a href="https://facebook.com/NavanCore" target="_blank" class="contact-channel-item">
-                        <div class="contact-channel-left"><div class="contact-icon"><i class="fa-brands fa-facebook-f"></i></div><div><div class="contact-label">FACEBOOK</div><div class="contact-val">NavanCore</div></div></div><i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.85rem; color: var(--text-muted);"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
+    <!-- FOOTER -->
     <footer class="footer">
         <div class="container footer-container">
-            <div style="font-family: var(--font-tech); font-size: 1.2rem; color: var(--text-white); font-weight: 700;">NavanCore</div>
-            <div>© Todos los derechos reservados. Managua, Nicaragua.</div>
+            <div class="footer-brand">NavanCore</div>
+            <div class="footer-meta">
+                <span>© Todos los derechos reservados. Managua, Nicaragua.</span>
+            </div>
         </div>
     </footer>
 
-    <!-- MODALES -->
-    <div class="image-modal-overlay" id="imageModal">
-        <div class="image-modal-container">
-            <button class="close-modal-btn" onclick="closeImageModal()" title="Cerrar">&times;</button>
-            <img id="modalImage" src="" alt="Vista previa">
-            <p id="modalCaption" class="modal-caption"></p>
+    <!-- MODAL GALERÍA MULTI-IMAGEN DEL PRODUCTO -->
+    <dialog class="nc-dialog" id="productModal" closedby="any" aria-labelledby="pmTitle">
+        <div class="dialog-header">
+            <h1 class="dialog-title" id="pmTitle">Producto</h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Cerrar" autofocus>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
         </div>
-    </div>
+        <div class="dialog-body" id="pmBody"></div>
+    </dialog>
 
-    <!-- MODAL DE SERVICIOS -->
-    <div class="service-modal-overlay" id="serviceModal">
-        <div class="service-modal-container">
-            <button class="close-modal-btn" onclick="closeServiceModal()" title="Cerrar">&times;</button>
-            <div class="service-modal-header">
-                <h3 class="service-modal-title" id="smTitle">Detalles del Servicio</h3>
-            </div>
-            <div class="service-modal-content" id="smContent">
-                <!-- Se inyecta con JS -->
-            </div>
+    <!-- MODAL SERVICIOS -->
+    <dialog class="nc-dialog" id="serviceModal" closedby="any" aria-labelledby="smTitle">
+        <div class="dialog-header">
+            <h1 class="dialog-title" id="smTitle">Detalles del Servicio</h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Cerrar" autofocus>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
         </div>
-    </div>
+        <div class="dialog-body" id="smContent"></div>
+    </dialog>
 
     <!-- CARRITO DRAWER -->
     <div class="cart-overlay" id="cartOverlay"></div>
-    <div class="cart-drawer" id="cartDrawer">
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Tu Carrito">
         <div class="cart-header">
-            <h3>Tu Carrito</h3>
-            <button class="close-cart" id="closeCartBtn">&times;</button>
+            <h2>Tu Carrito</h2>
+            <button type="button" class="dialog-close-btn" id="closeCartBtn" aria-label="Cerrar carrito">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
         <div class="cart-items" id="cartItemsContainer"></div>
         <div class="cart-footer">
-            <div class="cart-total-row"><span>Total:</span><span id="cartTotalAmount">C$0.00</span></div>
-            <button class="btn-whatsapp-checkout" onclick="sendOrderToWhatsApp()"><i class="fa-brands fa-whatsapp" style="font-size:1.3rem;"></i> Pedir por WhatsApp</button>
+            <div class="cart-total-row">
+                <span>Total:</span>
+                <span id="cartTotalAmount">C$0</span>
+            </div>
+            <button type="button" class="btn-whatsapp-checkout" onclick="sendOrderToWhatsApp()">
+                <i class="fa-brands fa-whatsapp" style="font-size:1.25rem;" aria-hidden="true"></i> Pedir por WhatsApp
+            </button>
         </div>
-    </div>
+    </aside>
 
-    <a href="https://wa.me/50582098719?text=Hola%20NavanCore,%20quisiera%20recibir%20informaci%C3%B3n." class="whatsapp-float" target="_blank" title="Contactar por WhatsApp">
-        <i class="fa-brands fa-whatsapp"></i>
+    <a href="https://wa.me/50582098719?text=Hola%20NavanCore,%20quisiera%20recibir%20informaci%C3%B3n." class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp" title="Contactar por WhatsApp">
+        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
     </a>
 
-    <!-- JAVASCRIPT LOGIC -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
     <script>
-        // CANVAS DE LUZ
+        const NAVANCORE_WHATSAPP_NUMBER = "50582098719";
+        let productsList = [];
+        let cart = [];
+        let currentCategoryFilter = "Todos";
+
+        /* ===== TEMA (MODO BRILLO / MODO NOCHE) ===== */
+        const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function getSystemScheme() { return darkMediaQuery.matches ? 'dark' : 'light'; }
+        function getResolvedScheme() {
+            const c = colorSchemeMeta ? colorSchemeMeta.content : 'light dark';
+            return (c === 'dark' || c === 'light') ? c : getSystemScheme();
+        }
+        function applyStoredScheme(val) {
+            if (colorSchemeMeta) colorSchemeMeta.content = (val === 'light' || val === 'dark') ? val : 'light dark';
+        }
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            const target = getResolvedScheme() === 'dark' ? 'light' : 'dark';
+            if (target === getSystemScheme()) {
+                try { localStorage.removeItem('color-scheme'); } catch (e) {}
+                applyStoredScheme(null);
+            } else {
+                try { localStorage.setItem('color-scheme', target); } catch (e) {}
+                applyStoredScheme(target);
+            }
+            showToast(target === 'light' ? 'Modo Brillo activado' : 'Modo Noche activado');
+        });
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'color-scheme') applyStoredScheme(e.newValue);
+            if (e.key === 'navancore_products_v2') loadCatalog();
+            if (e.key === 'navancore_cart_v2') { cart = NavanStore.getCart(); updateCartUI(); }
+        });
+
+        /* ===== CANVAS DE LUZ ORIGINAL (ADAPTADO A MODO BRILLO Y MODO NOCHE) ===== */
         const canvas = document.getElementById('ambientCanvas');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (canvas) {
-            const ctx = canvas.getContext('2d'); let width, height;
+            const ctx = canvas.getContext('2d');
+            let width = 0, height = 0, angle = 0;
             function resizeCanvas() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
-            window.addEventListener('resize', resizeCanvas); resizeCanvas(); let angle = 0;
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
             function drawAmbientGlow() {
-                ctx.clearRect(0, 0, width, height); angle += 0.006;
-                const purpleX = width * 0.12 + Math.sin(angle) * 50, purpleY = height * 0.2 + Math.cos(angle * 0.8) * 40;
+                ctx.clearRect(0, 0, width, height);
+                angle += 0.006;
+                const isDark = getResolvedScheme() === 'dark';
+
+                const purpleX = width * 0.12 + Math.sin(angle) * 50;
+                const purpleY = height * 0.2 + Math.cos(angle * 0.8) * 40;
                 const purpleGrad = ctx.createRadialGradient(purpleX, purpleY, 10, purpleX, purpleY, Math.max(width, height) * 0.6);
-                purpleGrad.addColorStop(0, 'rgba(147, 51, 234, 0.28)'); purpleGrad.addColorStop(0.4, 'rgba(126, 34, 206, 0.10)'); purpleGrad.addColorStop(1, 'rgba(3, 3, 5, 0)');
-                ctx.fillStyle = purpleGrad; ctx.fillRect(0, 0, width, height);
-                const redX = width * 0.88 - Math.cos(angle * 0.7) * 50, redY = height * 0.82 + Math.sin(angle * 0.9) * 40;
+                purpleGrad.addColorStop(0, isDark ? 'rgba(147, 51, 234, 0.28)' : 'rgba(124, 58, 237, 0.14)');
+                purpleGrad.addColorStop(0.4, isDark ? 'rgba(126, 34, 206, 0.10)' : 'rgba(59, 130, 246, 0.07)');
+                purpleGrad.addColorStop(1, isDark ? 'rgba(3, 3, 5, 0)' : 'rgba(244, 246, 251, 0)');
+                ctx.fillStyle = purpleGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                const redX = width * 0.88 - Math.cos(angle * 0.7) * 50;
+                const redY = height * 0.82 + Math.sin(angle * 0.9) * 40;
                 const redGrad = ctx.createRadialGradient(redX, redY, 10, redX, redY, Math.max(width, height) * 0.65);
-                redGrad.addColorStop(0, 'rgba(225, 29, 72, 0.22)'); redGrad.addColorStop(0.45, 'rgba(190, 18, 60, 0.08)'); redGrad.addColorStop(1, 'rgba(3, 3, 5, 0)');
-                ctx.fillStyle = redGrad; ctx.fillRect(0, 0, width, height);
-                requestAnimationFrame(drawAmbientGlow);
+                redGrad.addColorStop(0, isDark ? 'rgba(225, 29, 72, 0.22)' : 'rgba(236, 72, 153, 0.11)');
+                redGrad.addColorStop(0.45, isDark ? 'rgba(190, 18, 60, 0.08)' : 'rgba(99, 102, 241, 0.06)');
+                redGrad.addColorStop(1, isDark ? 'rgba(3, 3, 5, 0)' : 'rgba(244, 246, 251, 0)');
+                ctx.fillStyle = redGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                if (!reducedMotion) requestAnimationFrame(drawAmbientGlow);
             }
             drawAmbientGlow();
         }
 
-        // INVENTARIO
-        const NAVANCORE_WHATSAPP_NUMBER = "50582098719";
-        const productsList = [
-            { id: 1, name: "AirPods 4TA", category: "Audio", price: 450, image: "assets/catalogo/airpods-4ta.png" },
-            { id: 2, name: "AirPods Max", category: "Audio", price: 650, image: "assets/catalogo/airpods-max.png" },
-            { id: 3, name: "AirPods Max P9", category: "Audio", price: 300, image: "assets/catalogo/airpods-max-p9.png" },
-            { id: 4, name: "AirPods Pro 2", category: "Audio", price: 500, image: "assets/catalogo/airpods-pro-2.png" },
-            { id: 16, name: "JBL Tune 510BT", category: "Audio", price: 400, image: "assets/catalogo/jbl-tune-510bt.png" },
-            { id: 17, name: "JBL Tune 906 Premium", category: "Audio", price: 450, image: "assets/catalogo/jbl-tune-906-premium.png" },
-            { id: 6, name: "Celebrat A35", category: "Audio", price: 400, image: "assets/catalogo/celebrat-a35.png" },
-            { id: 8, name: "Cable Tipo C", category: "Cables", price: 120, image: "assets/catalogo/cable-tipo-c.png" },
-            { id: 9, name: "Cargador Samsung 25W tipo C (barato)", category: "Cargadores", price: 150, image: "assets/catalogo/cargador-samsung-25w-barato.png" },
-            { id: 10, name: "Cargador Samsung 20W tipo C", category: "Cargadores", price: 200, image: "assets/catalogo/cargador-samsung-20w.png" },
-            { id: 11, name: "Cargador Samsung 25W tipo C", category: "Cargadores", price: 250, image: "assets/catalogo/cargador-samsung-25w.png" },
-            { id: 12, name: "Cubo 20W Apple", category: "Cargadores", price: 220, image: "assets/catalogo/cubo-20w-apple.png" },
-            { id: 13, name: "Cubo 35W Apple AAA", category: "Cargadores", price: 250, image: "assets/catalogo/cubo-35w-apple-aaa.png" },
-            { id: 18, name: "Kit completo 35W Apple", category: "Cargadores", price: 300, image: "assets/catalogo/kit-completo-35w-apple.png" },
-            { id: 19, name: "Kit completo 45W Samsung", category: "Cargadores", price: 350, image: "assets/catalogo/kit-completo-45w-samsung.png" },
-            { id: 7, name: "Battery Pack MagSafe", category: "Cargadores", price: 500, image: "assets/catalogo/battery-pack-magsafe.png" },
-            { id: 14, name: "iPhone Cover 15/16/17 Pro Max", category: "Accesorios", price: 180, image: "assets/catalogo/iphone-cover-15-16-17-promax.png" },
-            { id: 15, name: "iPhone Cover Magnético 14/15", category: "Accesorios", price: 250, image: "assets/catalogo/iphone-cover-magnetico-14-15.png" },
-            { id: 20, name: "Samsung Cover S24/S25/S26", category: "Accesorios", price: 150, image: "assets/catalogo/samsung-cover-s24-s25-s26.png" },
-            { id: 5, name: "Apple Watch S10", category: "Accesorios", price: 950, image: "assets/catalogo/apple-watch-s10.png" },
-            { id: 21, name: "Ultra Smartwatch P793", category: "Accesorios", price: 550, image: "assets/catalogo/ultra-smartwatch-p793.png" },
-            { id: 22, name: "Laptop Dell Latitude **VENDIDA**", category: "Laptops", price: 7500, image: "assets/catalogo/laptop-dell.png" },
-            { id: 23, name: "Laptop HP ProBook (Segunda Mano) **VENDIDA**", category: "Laptops", price: 6200, image: "assets/catalogo/laptop-hp.png" },
-            { id: 24, name: "Kit Cámaras Dahua", category: "Cámaras", price: 4500, image: "assets/catalogo/kit-camaras.png" }
-        ];
+        // Respetar preferencia de movimiento reducido en videos de servicios
+        if (reducedMotion) {
+            document.querySelectorAll('.service-loop-video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+        }
 
-        let cart = []; let currentCategoryFilter = "Todos";
-        const productsGrid = document.getElementById('productsGrid'), cartBadge = document.getElementById('cartBadge'), cartDrawer = document.getElementById('cartDrawer'), cartOverlay = document.getElementById('cartOverlay'), cartItemsContainer = document.getElementById('cartItemsContainer'), cartTotalAmount = document.getElementById('cartTotalAmount'), hamburgerBtn = document.getElementById('hamburgerBtn'), navLinks = document.getElementById('navLinks'), navMenuOverlay = document.getElementById('navMenuOverlay');
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 24);
+        }, { passive: true });
 
-        function toggleMobileMenu() { if (!navLinks) return; if (navLinks.classList.contains('active')) closeMobileMenu(); else openMobileMenu(); }
-        function openMobileMenu() { if (navLinks) navLinks.classList.add('active'); if (navMenuOverlay) navMenuOverlay.classList.add('active'); if (hamburgerBtn) hamburgerBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>'; }
-        function closeMobileMenu() { if (navLinks) navLinks.classList.remove('active'); if (navMenuOverlay) navMenuOverlay.classList.remove('active'); if (hamburgerBtn) hamburgerBtn.innerHTML = '<i class="fa-solid fa-bars"></i>'; }
-        if (hamburgerBtn) hamburgerBtn.addEventListener('click', toggleMobileMenu);
-        if (navMenuOverlay) navMenuOverlay.addEventListener('click', closeMobileMenu);
-        document.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', closeMobileMenu));
+        /* ===== MENÚ MÓVIL ===== */
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const navLinks = document.getElementById('navLinks');
+        const navMenuOverlay = document.getElementById('navMenuOverlay');
 
-        function renderProducts(itemsToRender = productsList) {
-            productsGrid.innerHTML = "";
-            if (itemsToRender.length === 0) { productsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 3rem 1rem; color: var(--text-muted);"><i class="fa-solid fa-box-open" style="font-size:2rem; margin-bottom:1rem; opacity:0.5;"></i><p>No hay productos disponibles para esta búsqueda o categoría.</p></div>`; return; }
-            itemsToRender.forEach(product => {
-                const card = document.createElement('div'); card.className = 'product-card'; const safeName = product.name.replace(/'/g, "\\'");
-                card.innerHTML = `<div><div class="product-img-wrapper"><button class="zoom-btn" onclick="openImageModal('${product.image}', '${safeName}')" title="Ver imagen"><i class="fa-solid fa-expand"></i></button><img src="${product.image}" alt="${product.name}" class="product-img" onerror="this.src='https://via.placeholder.com/200/0a0d14/ffffff?text=${encodeURIComponent(product.category)}'"></div><div class="product-category">${product.category}</div><h3 class="product-name">${product.name}</h3></div><div class="product-footer"><span class="product-price">C$${product.price.toFixed(2)}</span><button class="add-btn" onclick="addToCart(${product.id})" title="Añadir"><i class="fa-solid fa-plus"></i></button></div>`;
-                productsGrid.appendChild(card);
+        function openMobileMenu() {
+            navLinks.classList.add('active');
+            navMenuOverlay.classList.add('active');
+            hamburgerBtn.setAttribute('aria-expanded', 'true');
+            hamburgerBtn.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+        }
+        function closeMobileMenu() {
+            navLinks.classList.remove('active');
+            navMenuOverlay.classList.remove('active');
+            hamburgerBtn.setAttribute('aria-expanded', 'false');
+            hamburgerBtn.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+        }
+        hamburgerBtn.addEventListener('click', () => navLinks.classList.contains('active') ? closeMobileMenu() : openMobileMenu());
+        navMenuOverlay.addEventListener('click', closeMobileMenu);
+        document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', closeMobileMenu));
+
+        /* ===== TOAST ===== */
+        function showToast(text) {
+            const c = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = 'toast-msg';
+            el.textContent = text;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2300);
+        }
+
+        /* ===== CATÁLOGO NORMAL ===== */
+        function renderCategoryFilters() {
+            const wrap = document.getElementById('categoryFilters');
+            wrap.innerHTML = '';
+            const dynamicCats = [...new Set(productsList.map(p => p.category))];
+            const ordered = ['Todos', ...dynamicCats];
+
+            ordered.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-btn' + (currentCategoryFilter === cat ? ' active' : '');
+                btn.textContent = cat;
+                btn.addEventListener('click', () => {
+                    currentCategoryFilter = cat;
+                    renderCategoryFilters();
+                    applyFilters();
+                });
+                wrap.appendChild(btn);
+            });
+
+            const soon = document.createElement('button');
+            soon.type = 'button';
+            soon.className = 'filter-btn disabled';
+            soon.textContent = 'Teléfonos (Muy pronto)';
+            soon.addEventListener('click', () => showToast('¡Muy pronto tendremos teléfonos disponibles!'));
+            wrap.appendChild(soon);
+        }
+
+        function renderProducts(items) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            if (!items || items.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem 1rem; color:var(--text-muted);">No hay productos disponibles para esta búsqueda.</div>`;
+                return;
+            }
+            items.forEach(product => {
+                const card = document.createElement('article');
+                card.className = 'product-card';
+                const extraPhotos = product.images && product.images.length > 1
+                    ? `<span class="photo-count-pill"><i class="fa-regular fa-images" aria-hidden="true"></i> ${product.images.length}</span>`
+                    : '';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="product-img-wrapper" onclick="openProductModal(${product.id})" title="Ver producto">
+                            <button type="button" class="zoom-btn" onclick="event.stopPropagation(); openProductModal(${product.id})" aria-label="Ver ${product.name}">
+                                <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                            </button>
+                            ${extraPhotos}
+                            <img src="${product.image}" alt="${product.name}" class="product-img" decoding="async" onerror="this.src='assets/logo.png'">
+                        </div>
+                        <div class="product-category">${product.category}</div>
+                        <h3 class="product-name">${product.name}</h3>
+                    </div>
+                    <div class="product-footer">
+                        <div class="price-block">
+                            <span class="product-price">${NavanStore.formatNIO(product.price)}</span>
+                        </div>
+                        <button type="button" class="add-btn" onclick="addToCart(${product.id})" aria-label="Añadir ${product.name} al carrito" title="Añadir al carrito">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
             });
         }
 
-        function setCategory(categoryName, btnElement) { currentCategoryFilter = categoryName; document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active')); if(btnElement) btnElement.classList.add('active'); applyFilters(); }
-        function filterProductsByName() { applyFilters(); }
-        function applyFilters() { const query = document.getElementById('searchInput').value.toLowerCase().trim(); const filtered = productsList.filter(p => { const matchesName = p.name.toLowerCase().includes(query); const matchesCategory = currentCategoryFilter === "Todos" || p.category === currentCategoryFilter; return matchesName && matchesCategory; }); renderProducts(filtered); }
+        function applyFilters() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const filtered = productsList.filter(p => {
+                const matchName = p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+                const matchCat = currentCategoryFilter === 'Todos' || p.category === currentCategoryFilter;
+                return matchName && matchCat;
+            });
+            renderProducts(filtered);
+        }
 
-        // LÓGICA DE MODALES
-        function openImageModal(imgSrc, name) { document.getElementById('modalImage').src = imgSrc; document.getElementById('modalCaption').textContent = name; document.getElementById('imageModal').classList.add('active'); }
-        function closeImageModal() { document.getElementById('imageModal').classList.remove('active'); }
+        /* ===== MODAL PRODUCTO (SOPORTE MÚLTIPLES IMÁGENES) ===== */
+        const productModal = document.getElementById('productModal');
+        const serviceModal = document.getElementById('serviceModal');
 
+        function openProductModal(productId) {
+            const p = productsList.find(x => x.id === productId);
+            if (!p) return;
+            const imgs = (p.images && p.images.length > 0) ? p.images : [p.image];
+            document.getElementById('pmTitle').textContent = p.name;
+
+            const thumbsHtml = imgs.length > 1
+                ? `<div class="gallery-thumbs">${imgs.map((src, i) => `
+                    <button type="button" class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="switchGalleryImg(this, '${src.replace(/'/g, "\\'")}')">
+                        <img src="${src}" alt="${p.name} vista ${i + 1}" onerror="this.src='assets/logo.png'">
+                    </button>`).join('')}</div>`
+                : '';
+
+            document.getElementById('pmBody').innerHTML = `
+                <div class="gallery-main">
+                    <img id="galleryMainImg" src="${imgs[0]}" alt="${p.name}" onerror="this.src='assets/logo.png'">
+                </div>
+                ${thumbsHtml}
+                <div class="product-modal-info">
+                    ${p.description ? `<p class="product-modal-desc">${p.description}</p>` : ''}
+                    <div class="product-modal-bar">
+                        <div>
+                            <div class="product-category" style="margin-bottom:0.15rem;">${p.category}</div>
+                            <div class="product-price" style="font-size:1.35rem;">${NavanStore.formatNIO(p.price)}</div>
+                        </div>
+                        <button type="button" class="btn-white" onclick="addToCart(${p.id}); productModal.close();">
+                            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Añadir al carrito
+                        </button>
+                    </div>
+                </div>
+            `;
+            productModal.showModal();
+        }
+
+        function switchGalleryImg(btn, src) {
+            const mainImg = document.getElementById('galleryMainImg');
+            if (mainImg) mainImg.src = src;
+            document.querySelectorAll('.gallery-thumb').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        /* ===== MODAL SERVICIOS ===== */
         const servicesData = {
-            sistemas: { title: "Desarrollo Web y Sistemas", desc: "Soluciones de software de alto nivel para impulsar y organizar tu negocio. Somos ingenieros dedicados a crear herramientas escalables y eficientes.", details: [ { icon: "fa-file-invoice-dollar", name: "Facturación", text: "Generación rápida de comprobantes y reportes detallados para agilizar cobros diarios." }, { icon: "fa-boxes-stacked", name: "Inventario", text: "Monitoreo en tiempo real, alertas de stock bajo y trazabilidad total de tus productos." }, { icon: "fa-database", name: "Oracle", text: "Bases de datos ultra seguras, alto rendimiento y escalabilidad garantizada." }, { icon: "fa-graduation-cap", name: "Capacitación", text: "Entrenamiento completo a tu equipo de trabajo y soporte técnico continuo." } ] },
-            soporte: { title: "Soporte Técnico y Laptops", desc: "Tu equipo siempre en las mejores manos. Ofrecemos reparación profesional, compra de equipos usados y venta garantizada de segunda mano.", details: [ { icon: "fa-screwdriver-wrench", name: "Mantenimiento y Reparación", text: "Diagnóstico profundo, limpieza preventiva y reparación correctiva de hardware y software." }, { icon: "fa-microchip", name: "Actualización de Componentes", text: "Instalación de SSDs, memoria RAM y cambios de batería para darle nueva vida a tu laptop." }, { icon: "fa-handshake-angle", name: "Compra y Venta", text: "Evaluamos tu laptop vieja a precio justo, o te ofrecemos equipos renovados listos para la batalla." } ] },
-            camaras: { title: "Seguridad y Monitoreo CCTV", desc: "Protege lo que más importa con nuestros sistemas de cámaras de alta definición. Disuade, graba y monitorea desde cualquier lugar.", details: [ { icon: "fa-video", name: "Cámaras IP y Analógicas", text: "Equipos con visión nocturna, resistentes a exteriores y con excelente resolución de imagen." }, { icon: "fa-mobile-screen", name: "Visualización Remota", text: "Configuración en tu smartphone para que veas en vivo lo que sucede desde cualquier parte del mundo." }, { icon: "fa-server", name: "Almacenamiento DVR/NVR", text: "Sistemas de grabación continua o por detección de movimiento para respaldar cualquier evento." } ] }
+            sistemas: {
+                title: "Desarrollo Web y Sistemas",
+                desc: "Soluciones de software de alto nivel para impulsar y organizar tu negocio. Somos ingenieros dedicados a crear herramientas escalables y eficientes.",
+                details: [
+                    { icon: "fa-file-invoice-dollar", name: "Facturación", text: "Generación rápida de comprobantes y reportes detallados para agilizar cobros diarios." },
+                    { icon: "fa-boxes-stacked", name: "Inventario", text: "Monitoreo en tiempo real, alertas de stock bajo y trazabilidad total de tus productos." },
+                    { icon: "fa-database", name: "Oracle", text: "Bases de datos ultra seguras, alto rendimiento y escalabilidad garantizada." },
+                    { icon: "fa-graduation-cap", name: "Capacitación", text: "Entrenamiento completo a tu equipo de trabajo y soporte técnico continuo." }
+                ]
+            },
+            soporte: {
+                title: "Soporte Técnico y Laptops",
+                desc: "Tu equipo siempre en las mejores manos. Ofrecemos reparación profesional, compra de equipos usados y venta garantizada de segunda mano.",
+                details: [
+                    { icon: "fa-screwdriver-wrench", name: "Mantenimiento y Reparación", text: "Diagnóstico profundo, limpieza preventiva y reparación correctiva de hardware y software." },
+                    { icon: "fa-microchip", name: "Actualización de Componentes", text: "Instalación de SSDs, memoria RAM y cambios de batería para darle nueva vida a tu laptop." },
+                    { icon: "fa-handshake-angle", name: "Compra y Venta", text: "Evaluamos tu laptop vieja a precio justo, o te ofrecemos equipos renovados listos para la batalla." }
+                ]
+            },
+            camaras: {
+                title: "Seguridad y Monitoreo CCTV",
+                desc: "Protege lo que más importa con nuestros sistemas de cámaras de alta definición (incluyendo Kits Dahua). Disuade, graba y monitorea desde cualquier lugar.",
+                details: [
+                    { icon: "fa-video", name: "Cámaras IP y Analógicas", text: "Equipos con visión nocturna, resistentes a exteriores y con excelente resolución de imagen." },
+                    { icon: "fa-mobile-screen", name: "Visualización Remota", text: "Configuración en tu smartphone para que veas en vivo lo que sucede desde cualquier parte del mundo." },
+                    { icon: "fa-server", name: "Almacenamiento DVR/NVR", text: "Sistemas de grabación continua o por detección de movimiento para respaldar cualquier evento." }
+                ]
+            }
         };
 
-        function openServiceModal(type) { const data = servicesData[type]; if(!data) return; document.getElementById('smTitle').textContent = data.title; let htmlContent = `<p>${data.desc}</p><ul class="service-detail-list">`; data.details.forEach(item => { htmlContent += `<li><h4><i class="fa-solid ${item.icon}"></i> ${item.name}</h4><p>${item.text}</p></li>`; }); htmlContent += `</ul>`; document.getElementById('smContent').innerHTML = htmlContent; document.getElementById('serviceModal').classList.add('active'); }
-        function closeServiceModal() { document.getElementById('serviceModal').classList.remove('active'); }
+        function openServiceModal(type) {
+            const data = servicesData[type];
+            if (!data) return;
+            document.getElementById('smTitle').textContent = data.title;
+            let html = `<p style="color:var(--text-muted);">${data.desc}</p><ul class="service-detail-list">`;
+            data.details.forEach(item => {
+                html += `<li><h4><i class="fa-solid ${item.icon}" aria-hidden="true"></i> ${item.name}</h4><p>${item.text}</p></li>`;
+            });
+            html += `</ul>`;
+            document.getElementById('smContent').innerHTML = html;
+            serviceModal.showModal();
+        }
 
-        document.getElementById('imageModal').addEventListener('click', (e) => { if (e.target.id === 'imageModal') closeImageModal(); });
-        document.getElementById('serviceModal').addEventListener('click', (e) => { if (e.target.id === 'serviceModal') closeServiceModal(); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeImageModal(); closeServiceModal(); closeCart(); closeMobileMenu(); } });
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const outside = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+            document.querySelectorAll('dialog[closedby="any"]').forEach(d => {
+                let downOut = false;
+                d.addEventListener('pointerdown', e => { downOut = outside(e, d); });
+                d.addEventListener('pointerup', e => { if (downOut && outside(e, d)) d.close(); });
+            });
+        }
 
-        // CARRITO
-        function addToCart(productId) { const product = productsList.find(p => p.id === productId); const existing = cart.find(item => item.id === productId); if (existing) existing.quantity += 1; else cart.push({ ...product, quantity: 1 }); updateCartUI(); openCart(); }
-        function updateCartUI() { cartBadge.textContent = cart.reduce((sum, item) => sum + item.quantity, 0); cartItemsContainer.innerHTML = ""; if (cart.length === 0) { cartItemsContainer.innerHTML = `<div style="text-align:center; color:var(--text-muted); margin-top:2rem;">Tu carrito está vacío.</div>`; cartTotalAmount.textContent = "C$0.00"; return; } let total = 0; cart.forEach(item => { total += item.price * item.quantity; const div = document.createElement('div'); div.className = 'cart-item'; div.innerHTML = `<img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/50'"><div class="cart-item-info"><div class="cart-item-title">${item.name}</div><div class="cart-item-price">${item.quantity}x - C$${item.price.toFixed(2)}</div></div><button class="remove-item" onclick="removeFromCart(${item.id})"><i class="fa-solid fa-trash"></i></button>`; cartItemsContainer.appendChild(div); }); cartTotalAmount.textContent = `C$${total.toFixed(2)}`; }
-        function removeFromCart(productId) { cart = cart.filter(item => item.id !== productId); updateCartUI(); }
+        /* ===== CARRITO ===== */
+        const cartBadge = document.getElementById('cartBadge');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartTotalAmount = document.getElementById('cartTotalAmount');
+
+        function addToCart(productId) {
+            const p = productsList.find(x => x.id === productId);
+            if (!p) return;
+            const existing = cart.find(i => i.id === productId && i.mode === 'retail');
+            if (existing) existing.quantity += 1;
+            else cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, quantity: 1, mode: 'retail' });
+            NavanStore.saveCart(cart);
+            updateCartUI();
+            showToast(`Añadido: ${p.name}`);
+        }
+
+        function changeCartQty(idx, delta) {
+            if (!cart[idx]) return;
+            cart[idx].quantity += delta;
+            if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+            NavanStore.saveCart(cart);
+            updateCartUI();
+        }
+
+        function removeFromCart(idx) {
+            cart.splice(idx, 1);
+            NavanStore.saveCart(cart);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            cartBadge.textContent = cart.reduce((s, i) => s + i.quantity, 0);
+            cartItemsContainer.innerHTML = '';
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `<div style="text-align:center; color:var(--text-muted); margin-top:2rem;">Tu carrito está vacío.</div>`;
+                cartTotalAmount.textContent = 'C$0';
+                return;
+            }
+            let total = 0;
+            cart.forEach((item, idx) => {
+                const sub = item.price * item.quantity;
+                total += sub;
+                const modeLabel = item.mode === 'wholesale' ? ' · Mayorista' : '';
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" onerror="this.src='assets/logo.png'">
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">${NavanStore.formatNIO(item.price)} c/u${modeLabel}</div>
+                        <div class="cart-qty-bar">
+                            <button type="button" onclick="changeCartQty(${idx}, -1)" aria-label="Restar">−</button>
+                            <span>${item.quantity}</span>
+                            <button type="button" onclick="changeCartQty(${idx}, 1)" aria-label="Sumar">+</button>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-item" onclick="removeFromCart(${idx})" aria-label="Eliminar">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                    </button>
+                `;
+                cartItemsContainer.appendChild(div);
+            });
+            cartTotalAmount.textContent = NavanStore.formatNIO(total);
+        }
+
         function openCart() { closeMobileMenu(); cartDrawer.classList.add('active'); cartOverlay.classList.add('active'); }
         function closeCart() { cartDrawer.classList.remove('active'); cartOverlay.classList.remove('active'); }
-        document.getElementById('openCartBtn').addEventListener('click', openCart); document.getElementById('closeCartBtn').addEventListener('click', closeCart); cartOverlay.addEventListener('click', closeCart);
-        function sendOrderToWhatsApp() { if (cart.length === 0) { alert("Agrega al menos un producto."); return; } let message = "👋 *Hola NavanCore!* Quisiera realizar el siguiente pedido:\n\n", total = 0; cart.forEach(item => { const sub = item.price * item.quantity; total += sub; message += `• *${item.name}* (${item.quantity}x) - C$${sub.toFixed(2)}\n`; }); message += `\n💰 *Total Estimado:* C$${total.toFixed(2)}\n\nQuedo a la espera.`; window.open(`https://wa.me/${NAVANCORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank'); }
+        document.getElementById('openCartBtn').addEventListener('click', openCart);
+        document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCart(); closeMobileMenu(); } });
 
-        renderProducts();
+        function sendOrderToWhatsApp() {
+            if (cart.length === 0) { showToast('Agrega al menos un producto.'); return; }
+            let msg = "👋 *Hola NavanCore!* Quisiera realizar el siguiente pedido:\n\n";
+            let total = 0;
+            cart.forEach(item => {
+                const sub = item.price * item.quantity;
+                total += sub;
+                const tag = item.mode === 'wholesale' ? ' (Mayorista)' : '';
+                msg += `• *${item.name}* (${item.quantity}x${tag}) - ${NavanStore.formatNIO(sub)}\n`;
+            });
+            msg += `\n💰 *Total Estimado:* ${NavanStore.formatNIO(total)}\n\nQuedo a la espera.`;
+            window.open(`https://wa.me/${NAVANCORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        async function loadCatalog() {
+            const res = await NavanStore.getProducts({ includeInactive: false });
+            productsList = res.items;
+            renderCategoryFilters();
+            applyFilters();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            cart = NavanStore.getCart();
+            updateCartUI();
+            loadCatalog();
+        });
     </script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+# Archivos locales que no deben publicarse en GitHub Pages
+data.txt
+supabase_schema.sql
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
