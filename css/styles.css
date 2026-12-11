@@ -721,6 +721,45 @@ main, nav, footer, .whatsapp-float, .toast-container {
     pointer-events: none;
 }
 
+.catalog-toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+}
+
+.mode-switch-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0.5rem 1.05rem;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.mode-switch-btn:hover {
+    color: var(--text-primary);
+}
+
+.mode-switch-btn.active {
+    background: var(--btn-solid-bg);
+    color: var(--btn-solid-fg);
+    box-shadow: 0 4px 12px var(--shadow-soft);
+}
+
 .category-filters {
     display: flex;
     gap: 0.65rem;

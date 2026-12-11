@@ -13,9 +13,35 @@
         } catch (e) {}
     </script>
     <title>NavanCore | Soluciones Integrales en Tecnología</title>
+    <meta name="description" content="NavanCore en Managua, Nicaragua. Tecnología, accesorios de audio, cargadores, covers, soporte técnico, cámaras CCTV y desarrollo de sistemas.">
+    <link rel="canonical" href="https://navancore.com/">
 
-    <link rel="icon" type="image/png" href="assets/logo.png">
-    <link rel="apple-touch-icon" href="assets/logo.png">
+    <!-- FAVICONS ESTÁNDAR PARA GOOGLE SEARCH, NAVEGADORES Y MÓVILES -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- OPEN GRAPH Y SCHEMA PARA GOOGLE -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NavanCore">
+    <meta property="og:title" content="NavanCore | Soluciones Integrales en Tecnología">
+    <meta property="og:description" content="Accesorios de tecnología, ventas al detalle y al por mayor, soporte técnico, seguridad CCTV y sistemas en Managua, Nicaragua.">
+    <meta property="og:url" content="https://navancore.com/">
+    <meta property="og:image" content="https://navancore.com/assets/logo.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "NavanCore",
+      "url": "https://navancore.com/",
+      "logo": "https://navancore.com/assets/logo.png",
+      "sameAs": ["https://facebook.com/NavanCore"]
+    }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +49,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
 
-    <!-- Cliente Supabase JS (se activa automáticamente al configurar URL/Key en js/supabase-config.js o admin.html) -->
+    <!-- Cliente Supabase JS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/store.js" defer></script>
@@ -42,8 +68,8 @@
             </a>
 
             <ul class="nav-links" id="navLinks">
-                <li><a href="#productos" class="nav-active">Catálogo</a></li>
-                <li><a href="mayorista.html">Catálogo Mayorista</a></li>
+                <li><a href="#productos" id="navLinkRetail" class="nav-active" onclick="selectCatalogMode('retail', true, event)">Catálogo</a></li>
+                <li><a href="#mayorista" id="navLinkWholesale" onclick="selectCatalogMode('wholesale', true, event)">Catálogo Mayorista</a></li>
                 <li><a href="#servicios">Servicios</a></li>
                 <li><a href="#contacto">Contacto</a></li>
             </ul>
@@ -81,7 +107,7 @@
                     <h1 class="hero-title">Bienvenido a NavanCore</h1>
                     <p class="hero-subtitle">Soluciones integrales en tecnología. Desde accesorios y equipos de alto rendimiento, hasta desarrollo de sistemas corporativos y seguridad electrónica.</p>
                     <div class="hero-buttons">
-                        <a href="#productos" class="btn-white">Catálogo <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+                        <a href="#productos" class="btn-white" onclick="selectCatalogMode('retail', true, event)">Catálogo <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
                         <a href="#servicios" class="btn-outline-dark">Ver Servicios <i class="fa-solid fa-gear" style="font-size:0.8rem;" aria-hidden="true"></i></a>
                     </div>
                     <div class="hero-subtag">— PRODUCTOS · SERVICIOS INTEGRALES</div>
@@ -98,15 +124,15 @@
             </div>
         </section>
 
-        <!-- CATÁLOGO NORMAL (LIMPIO, SIN PRECIOS MAYORISTAS NI ETIQUETAS) -->
+        <!-- CATÁLOGO UNIFICADO (PRECIO UNITARIO / CATÁLOGO MAYORISTA EN LA MISMA PÁGINA) -->
         <section class="catalog-section" id="productos">
             <div class="container">
                 <div class="catalog-header">
                     <div class="catalog-top-row">
                         <div class="catalog-title-group">
-                            <span class="section-tag">02 INVENTARIO ONLINE</span>
-                            <h2 class="section-title">Nuestros Productos</h2>
-                            <p class="section-subtitle">Explora nuestro catálogo por categoría para encontrar lo que necesitas rápidamente.</p>
+                            <span class="section-tag" id="catalogTag">02 INVENTARIO ONLINE</span>
+                            <h2 class="section-title" id="catalogTitle">Nuestros Productos</h2>
+                            <p class="section-subtitle" id="catalogSubtitle">Explora nuestro catálogo por categoría para encontrar lo que necesitas rápidamente.</p>
                         </div>
                         <div class="search-container">
                             <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
@@ -114,7 +140,18 @@
                         </div>
                     </div>
 
-                    <div class="category-filters" id="categoryFilters" role="tablist" aria-label="Categorías de productos"></div>
+                    <div class="catalog-toolbar-row">
+                        <div class="mode-switch" role="group" aria-label="Tipo de catálogo">
+                            <button type="button" class="mode-switch-btn active" id="modeBtnRetail" onclick="selectCatalogMode('retail', false)">
+                                Precio Unitario
+                            </button>
+                            <button type="button" class="mode-switch-btn" id="modeBtnWholesale" onclick="selectCatalogMode('wholesale', false)">
+                                Catálogo Mayorista
+                            </button>
+                        </div>
+
+                        <div class="category-filters" id="categoryFilters" role="tablist" aria-label="Categorías de productos"></div>
+                    </div>
                 </div>
 
                 <div class="products-grid" id="productsGrid"></div>
@@ -290,6 +327,9 @@
         let productsList = [];
         let cart = [];
         let currentCategoryFilter = "Todos";
+        let catalogMode = "retail"; // "retail" | "wholesale"
+        let activeModalProduct = null;
+        let activeModalQty = 1;
 
         /* ===== TEMA (MODO BRILLO / MODO NOCHE) ===== */
         const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
@@ -359,7 +399,6 @@
             drawAmbientGlow();
         }
 
-        // Respetar preferencia de movimiento reducido en videos de servicios
         if (reducedMotion) {
             document.querySelectorAll('.service-loop-video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
         }
@@ -399,7 +438,39 @@
             setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2300);
         }
 
-        /* ===== CATÁLOGO NORMAL ===== */
+        /* ===== CAMBIO UNIFICADO: PRECIO UNITARIO vs CATÁLOGO MAYORISTA ===== */
+        function selectCatalogMode(mode, shouldScroll = false, evt = null) {
+            if (evt) evt.preventDefault();
+            catalogMode = mode === 'wholesale' ? 'wholesale' : 'retail';
+            const isWholesale = catalogMode === 'wholesale';
+
+            // Botones en el catálogo
+            document.getElementById('modeBtnRetail').classList.toggle('active', !isWholesale);
+            document.getElementById('modeBtnWholesale').classList.toggle('active', isWholesale);
+
+            // Links del navbar
+            document.getElementById('navLinkRetail').classList.toggle('nav-active', !isWholesale);
+            document.getElementById('navLinkWholesale').classList.toggle('nav-active', isWholesale);
+
+            // Encabezado limpio del catálogo
+            document.getElementById('catalogTag').textContent = isWholesale ? '02 VENTAS AL POR MAYOR' : '02 INVENTARIO ONLINE';
+            document.getElementById('catalogTitle').textContent = isWholesale ? 'Catálogo Mayorista' : 'Nuestros Productos';
+            document.getElementById('catalogSubtitle').textContent = isWholesale
+                ? 'Tarifas preferenciales por unidad cumpliendo el mínimo indicado en cada producto.'
+                : 'Explora nuestro catálogo por categoría para encontrar lo que necesitas rápidamente.';
+
+            applyFilters();
+
+            if (shouldScroll) {
+                closeMobileMenu();
+                const section = document.getElementById('productos');
+                if (section) {
+                    section.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        /* ===== CATÁLOGO ===== */
         function renderCategoryFilters() {
             const wrap = document.getElementById('categoryFilters');
             wrap.innerHTML = '';
@@ -434,12 +505,20 @@
                 grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem 1rem; color:var(--text-muted);">No hay productos disponibles para esta búsqueda.</div>`;
                 return;
             }
+            const isWholesale = catalogMode === 'wholesale';
+
             items.forEach(product => {
                 const card = document.createElement('article');
                 card.className = 'product-card';
                 const extraPhotos = product.images && product.images.length > 1
                     ? `<span class="photo-count-pill"><i class="fa-regular fa-images" aria-hidden="true"></i> ${product.images.length}</span>`
                     : '';
+
+                const displayPrice = isWholesale ? product.wholesale_price : product.price;
+                const priceFooterHtml = isWholesale
+                    ? `<span class="product-price">${NavanStore.formatNIO(displayPrice)}</span>
+                       <span class="product-min-note">c/u · Mín. ${product.wholesale_min_qty} uds</span>`
+                    : `<span class="product-price">${NavanStore.formatNIO(displayPrice)}</span>`;
 
                 card.innerHTML = `
                     <div>
@@ -455,9 +534,9 @@
                     </div>
                     <div class="product-footer">
                         <div class="price-block">
-                            <span class="product-price">${NavanStore.formatNIO(product.price)}</span>
+                            ${priceFooterHtml}
                         </div>
-                        <button type="button" class="add-btn" onclick="addToCart(${product.id})" aria-label="Añadir ${product.name} al carrito" title="Añadir al carrito">
+                        <button type="button" class="add-btn" onclick="addToCart(${product.id})" aria-label="Añadir ${product.name} al carrito" title="${isWholesale ? `Añadir mínimo (${product.wholesale_min_qty} uds)` : 'Añadir al carrito'}">
                             <i class="fa-solid fa-plus" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -476,15 +555,27 @@
             renderProducts(filtered);
         }
 
-        /* ===== MODAL PRODUCTO (SOPORTE MÚLTIPLES IMÁGENES) ===== */
+        /* ===== MODAL PRODUCTO (GALERÍA MULTI-IMAGEN + CANTIDAD EN MAYORISTA) ===== */
         const productModal = document.getElementById('productModal');
         const serviceModal = document.getElementById('serviceModal');
 
         function openProductModal(productId) {
             const p = productsList.find(x => x.id === productId);
             if (!p) return;
-            const imgs = (p.images && p.images.length > 0) ? p.images : [p.image];
+            activeModalProduct = p;
+            activeModalQty = catalogMode === 'wholesale' ? p.wholesale_min_qty : 1;
             document.getElementById('pmTitle').textContent = p.name;
+            renderProductModalBody();
+            productModal.showModal();
+        }
+
+        function renderProductModalBody() {
+            const p = activeModalProduct;
+            if (!p) return;
+            const isWholesale = catalogMode === 'wholesale';
+            const imgs = (p.images && p.images.length > 0) ? p.images : [p.image];
+            const unitPrice = isWholesale ? p.wholesale_price : p.price;
+            const subtotal = unitPrice * activeModalQty;
 
             const thumbsHtml = imgs.length > 1
                 ? `<div class="gallery-thumbs">${imgs.map((src, i) => `
@@ -503,15 +594,30 @@
                     <div class="product-modal-bar">
                         <div>
                             <div class="product-category" style="margin-bottom:0.15rem;">${p.category}</div>
-                            <div class="product-price" style="font-size:1.35rem;">${NavanStore.formatNIO(p.price)}</div>
+                            <div class="product-price" style="font-size:1.32rem;">${NavanStore.formatNIO(unitPrice)}${isWholesale ? ' <span style="font-size:0.8rem;font-weight:500;color:var(--text-muted);">c/u</span>' : ''}</div>
+                            ${isWholesale ? `<div class="product-min-note">Mínimo ${p.wholesale_min_qty} uds · Total: <strong style="color:var(--text-primary);">${NavanStore.formatNIO(subtotal)}</strong></div>` : ''}
                         </div>
-                        <button type="button" class="btn-white" onclick="addToCart(${p.id}); productModal.close();">
-                            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Añadir al carrito
-                        </button>
+                        <div style="display:flex; align-items:center; gap:0.65rem;">
+                            ${isWholesale ? `
+                                <div class="cart-qty-bar" style="margin-top:0;">
+                                    <button type="button" onclick="adjustModalQty(-1)" aria-label="Menos">−</button>
+                                    <span>${activeModalQty}</span>
+                                    <button type="button" onclick="adjustModalQty(1)" aria-label="Más">+</button>
+                                </div>` : ''}
+                            <button type="button" class="btn-white" onclick="addToCart(${p.id}, ${activeModalQty}); productModal.close();">
+                                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> ${isWholesale ? `Añadir (${activeModalQty})` : 'Añadir al carrito'}
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
-            productModal.showModal();
+        }
+
+        function adjustModalQty(delta) {
+            if (!activeModalProduct) return;
+            const min = catalogMode === 'wholesale' ? activeModalProduct.wholesale_min_qty : 1;
+            activeModalQty = Math.max(min, activeModalQty + delta);
+            renderProductModalBody();
         }
 
         function switchGalleryImg(btn, src) {
@@ -582,21 +688,36 @@
         const cartItemsContainer = document.getElementById('cartItemsContainer');
         const cartTotalAmount = document.getElementById('cartTotalAmount');
 
-        function addToCart(productId) {
+        function addToCart(productId, customQty = null) {
             const p = productsList.find(x => x.id === productId);
             if (!p) return;
-            const existing = cart.find(i => i.id === productId && i.mode === 'retail');
-            if (existing) existing.quantity += 1;
-            else cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, quantity: 1, mode: 'retail' });
+            const isWholesale = catalogMode === 'wholesale';
+            const mode = isWholesale ? 'wholesale' : 'retail';
+            const qtyToAdd = customQty ? Math.max(1, Number(customQty)) : (isWholesale ? p.wholesale_min_qty : 1);
+            const unitPrice = isWholesale ? p.wholesale_price : p.price;
+
+            const existing = cart.find(i => i.id === productId && i.mode === mode);
+            if (existing) existing.quantity += qtyToAdd;
+            else cart.push({
+                id: p.id,
+                name: p.name,
+                price: unitPrice,
+                minQty: isWholesale ? p.wholesale_min_qty : 1,
+                image: p.image,
+                quantity: qtyToAdd,
+                mode: mode
+            });
             NavanStore.saveCart(cart);
             updateCartUI();
-            showToast(`Añadido: ${p.name}`);
+            showToast(isWholesale ? `Añadido lote: ${p.name} (${qtyToAdd} uds)` : `Añadido: ${p.name}`);
         }
 
         function changeCartQty(idx, delta) {
             if (!cart[idx]) return;
-            cart[idx].quantity += delta;
-            if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+            const min = cart[idx].mode === 'wholesale' ? (cart[idx].minQty || 1) : 1;
+            const next = cart[idx].quantity + delta;
+            if (next < min) cart.splice(idx, 1);
+            else cart[idx].quantity = next;
             NavanStore.saveCart(cart);
             updateCartUI();
         }
@@ -667,8 +788,16 @@
             const res = await NavanStore.getProducts({ includeInactive: false });
             productsList = res.items;
             renderCategoryFilters();
-            applyFilters();
+            if (window.location.hash === '#mayorista') {
+                selectCatalogMode('wholesale', true);
+            } else {
+                applyFilters();
+            }
         }
+
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash === '#mayorista') selectCatalogMode('wholesale', true);
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             cart = NavanStore.getCart();
