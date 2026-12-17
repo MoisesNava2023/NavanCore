@@ -100,10 +100,10 @@
     </nav>
 
     <main>
-        <!-- HERO ORIGINAL -->
-        <section class="hero" id="inicio">
-            <div class="container hero-grid">
-                <div class="hero-content">
+        <!-- HERO ORIGINAL (BIENVENIDA DIRECTA HACIA EL CARRUSEL) -->
+        <section class="hero hero-compact" id="inicio">
+            <div class="container">
+                <div class="hero-content hero-content-centered">
                     <div class="hero-badge"><span class="dot" aria-hidden="true"></span><span>TECNOLOGÍA CON INTENCIÓN</span></div>
                     <h1 class="hero-title">Bienvenido a NavanCore</h1>
                     <p class="hero-subtitle">Soluciones integrales en tecnología. Desde accesorios y equipos de alto rendimiento, hasta desarrollo de sistemas corporativos y seguridad electrónica.</p>
@@ -111,16 +111,6 @@
                         <a href="#productos" class="btn-white" onclick="selectCatalogMode('retail', true, event)">Catálogo <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
                         <a href="#servicios" class="btn-outline-dark">Ver Servicios <i class="fa-solid fa-gear" style="font-size:0.8rem;" aria-hidden="true"></i></a>
                     </div>
-                    <div class="hero-subtag">— PRODUCTOS · SERVICIOS INTEGRALES</div>
-                </div>
-                <div class="showcase-container">
-                    <div class="ambient-glow" aria-hidden="true"></div>
-                    <div class="levitating-group">
-                        <img src="assets/laptops.png" alt="Laptop NavanCore" class="device-laptop" fetchpriority="high">
-                        <img src="assets/airpod.png" alt="AirPods NavanCore" class="device-airpods" fetchpriority="high">
-                        <img src="assets/phone.png" alt="Teléfono NavanCore" class="device-phone" fetchpriority="high">
-                    </div>
-                    <div class="floor-shadow" aria-hidden="true"></div>
                 </div>
             </div>
         </section>
@@ -140,17 +130,22 @@
                     <div class="promo-carousel-stage" id="promoCarouselStage">
                         <div class="promo-video-overlay-top">
                             <span class="promo-season-pill" id="promoSeasonPill">General</span>
-                            <button type="button" class="promo-audio-btn" id="promoAudioToggle" onclick="togglePromoAudio()" aria-pressed="false" aria-label="Activar o apagar sonido del video">
-                                <i class="fa-solid fa-volume-xmark" id="promoAudioIcon" aria-hidden="true"></i>
-                                <span id="promoAudioLabel">Sonido: OFF</span>
-                            </button>
+                            <div class="promo-video-actions">
+                                <button type="button" class="promo-audio-btn is-unmuted" id="promoAudioToggle" onclick="togglePromoAudio()" aria-pressed="true" aria-label="Activar o apagar sonido del video" title="Sonido ON/OFF">
+                                    <i class="fa-solid fa-volume-high" id="promoAudioIcon" aria-hidden="true"></i>
+                                    <span id="promoAudioLabel">Sonido: ON</span>
+                                </button>
+                                <button type="button" class="promo-audio-btn promo-fs-btn" id="promoFsToggle" onclick="togglePromoFullscreen()" aria-label="Ver video en pantalla completa" title="Pantalla completa">
+                                    <i class="fa-solid fa-expand" id="promoFsIcon" aria-hidden="true"></i>
+                                    <span class="promo-fs-label">Agrandar</span>
+                                </button>
+                            </div>
                         </div>
 
                         <video
                             id="promoCarouselVideo"
                             class="promo-carousel-video"
                             autoplay
-                            muted
                             playsinline
                             preload="metadata"
                             controlsList="nodownload"
@@ -177,6 +172,22 @@
                             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Cotizar ahora
                         </a>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCTOS Y SERVICIOS INTEGRALES + DISPOSITIVOS FLOTANTES (ENTRE CARRUSEL Y CATÁLOGO) -->
+        <section class="floating-showcase-section" id="ecosistema" aria-label="Productos y Servicios Integrales">
+            <div class="container floating-showcase-inner">
+                <div class="hero-subtag floating-showcase-tag">— PRODUCTOS · SERVICIOS INTEGRALES</div>
+                <div class="showcase-container">
+                    <div class="ambient-glow" aria-hidden="true"></div>
+                    <div class="levitating-group">
+                        <img src="assets/laptops.png" alt="Laptop NavanCore" class="device-laptop" fetchpriority="high">
+                        <img src="assets/airpod.png" alt="AirPods NavanCore" class="device-airpods" fetchpriority="high">
+                        <img src="assets/phone.png" alt="Teléfono NavanCore" class="device-phone" fetchpriority="high">
+                    </div>
+                    <div class="floor-shadow" aria-hidden="true"></div>
                 </div>
             </div>
         </section>
@@ -860,7 +871,8 @@
         let promoVideosList = [];
         let promoCurrentIdx = 0;
         let promoIsVisible = true;
-        let promoUserUnmuted = false;
+        let promoUserExplicitlyMuted = false;
+        let promoAwaitingGestureUnmute = false;
 
         function renderPromoDots() {
             const wrap = document.getElementById('promoCarouselDots');
@@ -917,7 +929,7 @@
                 if (item.poster_url) videoEl.poster = item.poster_url;
                 else videoEl.removeAttribute('poster');
 
-                videoEl.muted = !promoUserUnmuted;
+                videoEl.muted = promoUserExplicitlyMuted;
                 updatePromoAudioButton(videoEl.muted);
                 videoEl.src = item.video_url;
                 videoEl.load();
@@ -933,8 +945,10 @@
                     const p = videoEl.play();
                     if (p && typeof p.catch === 'function') {
                         p.catch(() => {
+                            // Si el navegador bloquea autoplay con sonido antes del primer toque,
+                            // arranca en silencio y activa el sonido al primer toque/clic del usuario
                             videoEl.muted = true;
-                            promoUserUnmuted = false;
+                            promoAwaitingGestureUnmute = !promoUserExplicitlyMuted;
                             updatePromoAudioButton(true);
                             videoEl.play().catch(() => {});
                         });
@@ -959,11 +973,92 @@
         function togglePromoAudio() {
             const videoEl = document.getElementById('promoCarouselVideo');
             if (!videoEl) return;
-            promoUserUnmuted = videoEl.muted;
-            videoEl.muted = !promoUserUnmuted;
+            const nextMuted = !videoEl.muted;
+            promoUserExplicitlyMuted = nextMuted;
+            promoAwaitingGestureUnmute = false;
+            videoEl.muted = nextMuted;
             updatePromoAudioButton(videoEl.muted);
             videoEl.play().catch(() => {});
         }
+
+        function updatePromoFsIcon() {
+            const stage = document.getElementById('promoCarouselStage');
+            const icon = document.getElementById('promoFsIcon');
+            const isFs = Boolean(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                (stage && stage.classList.contains('is-expanded'))
+            );
+            if (icon) icon.className = isFs ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+        }
+
+        function togglePromoFullscreen() {
+            const stage = document.getElementById('promoCarouselStage');
+            const videoEl = document.getElementById('promoCarouselVideo');
+            if (!stage || !videoEl) return;
+
+            // Salir de pantalla completa si ya está activo
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                return;
+            }
+            if (stage.classList.contains('is-expanded')) {
+                stage.classList.remove('is-expanded');
+                document.body.style.overflow = '';
+                updatePromoFsIcon();
+                return;
+            }
+
+            // En iPhone/iOS Safari usar fullscreen nativo del elemento <video>
+            if (typeof videoEl.webkitEnterFullscreen === 'function' && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                try {
+                    videoEl.webkitEnterFullscreen();
+                    return;
+                } catch (e) {}
+            }
+
+            if (stage.requestFullscreen) {
+                stage.requestFullscreen().catch(() => {
+                    stage.classList.add('is-expanded');
+                    document.body.style.overflow = 'hidden';
+                    updatePromoFsIcon();
+                });
+            } else if (stage.webkitRequestFullscreen) {
+                stage.webkitRequestFullscreen();
+            } else {
+                stage.classList.add('is-expanded');
+                document.body.style.overflow = 'hidden';
+                updatePromoFsIcon();
+            }
+        }
+
+        document.addEventListener('fullscreenchange', updatePromoFsIcon);
+        document.addEventListener('webkitfullscreenchange', updatePromoFsIcon);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const stage = document.getElementById('promoCarouselStage');
+                if (stage && stage.classList.contains('is-expanded')) {
+                    stage.classList.remove('is-expanded');
+                    document.body.style.overflow = '';
+                    updatePromoFsIcon();
+                }
+            }
+        });
+
+        // Desbloquear sonido automaticamente en el primer toque/clic si el navegador lo pauso al cargar
+        const unlockPromoAudioOnGesture = (e) => {
+            if (!promoAwaitingGestureUnmute || promoUserExplicitlyMuted) return;
+            if (e.target && e.target.closest && e.target.closest('#promoAudioToggle')) return;
+            const videoEl = document.getElementById('promoCarouselVideo');
+            if (!videoEl) return;
+            promoAwaitingGestureUnmute = false;
+            videoEl.muted = false;
+            updatePromoAudioButton(false);
+            videoEl.play().catch(() => {});
+        };
+        window.addEventListener('pointerdown', unlockPromoAudioOnGesture, { passive: true });
+        window.addEventListener('touchstart', unlockPromoAudioOnGesture, { passive: true });
 
         async function initPromoCarousel() {
             if (!window.NavanPromoVideos) return;
