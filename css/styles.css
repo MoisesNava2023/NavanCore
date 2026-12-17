@@ -542,6 +542,7 @@ main, nav, footer, .whatsapp-float, .toast-container {
 /* Showcase original con las 3 siluetas flotando */
 .showcase-container {
     position: relative;
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1764,6 +1765,12 @@ dialog.nc-dialog::backdrop {
     align-items: center;
     text-align: center;
     gap: 1.25rem;
+}
+
+.floating-showcase-inner .showcase-container {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
 }
 
 .floating-showcase-tag {
