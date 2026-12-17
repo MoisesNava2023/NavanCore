@@ -53,6 +53,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/store.js" defer></script>
+    <script src="js/promo-videos.js" defer></script>
 </head>
 <body>
 
@@ -120,6 +121,62 @@
                         <img src="assets/phone.png" alt="Teléfono NavanCore" class="device-phone" fetchpriority="high">
                     </div>
                     <div class="floor-shadow" aria-hidden="true"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARRUSEL PROMOCIONAL 16:9 (AUTO-ROTACIÓN LIGERA CON SUPABASE) -->
+        <section class="promo-carousel-section" id="promociones-video" aria-label="Videos Promocionales NavanCore">
+            <div class="container">
+                <div class="promo-carousel-shell">
+                    <div class="promo-carousel-header">
+                        <div>
+                            <span class="section-tag">01 DESCUBRE NAVANCORE</span>
+                            <h2 class="section-title" style="margin-bottom:0.2rem;">Conoce Nuestra Experiencia</h2>
+                        </div>
+                        <div class="promo-dots" id="promoCarouselDots" role="tablist" aria-label="Seleccionar video promocional"></div>
+                    </div>
+
+                    <div class="promo-carousel-stage" id="promoCarouselStage">
+                        <div class="promo-video-overlay-top">
+                            <span class="promo-season-pill" id="promoSeasonPill">General</span>
+                            <button type="button" class="promo-audio-btn" id="promoAudioToggle" onclick="togglePromoAudio()" aria-pressed="false" aria-label="Activar o apagar sonido del video">
+                                <i class="fa-solid fa-volume-xmark" id="promoAudioIcon" aria-hidden="true"></i>
+                                <span id="promoAudioLabel">Sonido: OFF</span>
+                            </button>
+                        </div>
+
+                        <video
+                            id="promoCarouselVideo"
+                            class="promo-carousel-video"
+                            autoplay
+                            muted
+                            playsinline
+                            preload="metadata"
+                            controlsList="nodownload"
+                        ></video>
+
+                        <div class="promo-progress-track" aria-hidden="true">
+                            <div class="promo-progress-fill" id="promoProgressFill"></div>
+                        </div>
+
+                        <button type="button" class="promo-nav-btn promo-nav-prev" id="promoPrevBtn" onclick="stepPromoCarousel(-1)" aria-label="Video anterior">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="promo-nav-btn promo-nav-next" id="promoNextBtn" onclick="stepPromoCarousel(1)" aria-label="Siguiente video">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="promo-carousel-footer">
+                        <div>
+                            <div class="promo-caption-title" id="promoCaptionTitle">Experiencia Completa NavanCore</div>
+                            <div class="promo-caption-sub" id="promoCaptionSub">Tecnología con intención, envíos seguros y garantía real en Nicaragua.</div>
+                        </div>
+                        <a href="https://wa.me/50582098719?text=Hola%20NavanCore,%20vi%20el%20video%20en%20la%20web%20y%20quiero%20cotizar." target="_blank" rel="noopener noreferrer" class="btn-outline-dark" style="padding:0.65rem 1.25rem; font-size:0.86rem;">
+                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Cotizar ahora
+                        </a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -799,10 +856,185 @@
             if (window.location.hash === '#mayorista') selectCatalogMode('wholesale', true);
         });
 
+        /* ===== CARRUSEL PROMOCIONAL 16:9 LIGERO ===== */
+        let promoVideosList = [];
+        let promoCurrentIdx = 0;
+        let promoIsVisible = true;
+        let promoUserUnmuted = false;
+
+        function renderPromoDots() {
+            const wrap = document.getElementById('promoCarouselDots');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            promoVideosList.forEach((v, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'promo-dot-btn' + (idx === promoCurrentIdx ? ' active' : '');
+                btn.title = v.title;
+                btn.setAttribute('aria-label', `Ver video ${idx + 1}: ${v.title}`);
+                btn.addEventListener('click', () => loadPromoSlide(idx, true));
+                wrap.appendChild(btn);
+            });
+            const showArrows = promoVideosList.length > 1;
+            const prevBtn = document.getElementById('promoPrevBtn');
+            const nextBtn = document.getElementById('promoNextBtn');
+            if (prevBtn) prevBtn.style.display = showArrows ? 'inline-flex' : 'none';
+            if (nextBtn) nextBtn.style.display = showArrows ? 'inline-flex' : 'none';
+        }
+
+        let promoTransitionTimer = null;
+
+        function updatePromoAudioButton(isMuted) {
+            const btn = document.getElementById('promoAudioToggle');
+            const iconEl = document.getElementById('promoAudioIcon');
+            const labelEl = document.getElementById('promoAudioLabel');
+            if (btn) {
+                btn.classList.toggle('is-unmuted', !isMuted);
+                btn.setAttribute('aria-pressed', String(!isMuted));
+            }
+            if (iconEl) iconEl.className = isMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+            if (labelEl) labelEl.textContent = isMuted ? 'Sonido: OFF' : 'Sonido: ON';
+        }
+
+        function loadPromoSlide(idx, forcePlay = false, smooth = true) {
+            const section = document.getElementById('promociones-video');
+            const videoEl = document.getElementById('promoCarouselVideo');
+            const progressEl = document.getElementById('promoProgressFill');
+            if (!section || !videoEl || promoVideosList.length === 0) {
+                if (section) section.hidden = true;
+                return;
+            }
+            section.hidden = false;
+            promoCurrentIdx = ((idx % promoVideosList.length) + promoVideosList.length) % promoVideosList.length;
+            const item = promoVideosList[promoCurrentIdx];
+
+            const applySource = () => {
+                document.getElementById('promoSeasonPill').textContent = item.season || 'General';
+                document.getElementById('promoCaptionTitle').textContent = item.title || 'NavanCore';
+                document.getElementById('promoCaptionSub').textContent = item.subtitle || '';
+                if (progressEl) progressEl.style.width = '0%';
+
+                if (item.poster_url) videoEl.poster = item.poster_url;
+                else videoEl.removeAttribute('poster');
+
+                videoEl.muted = !promoUserUnmuted;
+                updatePromoAudioButton(videoEl.muted);
+                videoEl.src = item.video_url;
+                videoEl.load();
+                renderPromoDots();
+
+                const reveal = () => {
+                    videoEl.classList.remove('is-transitioning');
+                };
+                videoEl.addEventListener('loadeddata', reveal, { once: true });
+                setTimeout(reveal, 260);
+
+                if (promoIsVisible || forcePlay) {
+                    const p = videoEl.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => {
+                            videoEl.muted = true;
+                            promoUserUnmuted = false;
+                            updatePromoAudioButton(true);
+                            videoEl.play().catch(() => {});
+                        });
+                    }
+                }
+            };
+
+            if (promoTransitionTimer) clearTimeout(promoTransitionTimer);
+            if (smooth && videoEl.currentSrc) {
+                videoEl.classList.add('is-transitioning');
+                promoTransitionTimer = setTimeout(applySource, 240);
+            } else {
+                applySource();
+            }
+        }
+
+        function stepPromoCarousel(delta) {
+            if (promoVideosList.length <= 1) return;
+            loadPromoSlide(promoCurrentIdx + delta, true, true);
+        }
+
+        function togglePromoAudio() {
+            const videoEl = document.getElementById('promoCarouselVideo');
+            if (!videoEl) return;
+            promoUserUnmuted = videoEl.muted;
+            videoEl.muted = !promoUserUnmuted;
+            updatePromoAudioButton(videoEl.muted);
+            videoEl.play().catch(() => {});
+        }
+
+        async function initPromoCarousel() {
+            if (!window.NavanPromoVideos) return;
+            const section = document.getElementById('promociones-video');
+            const stage = document.getElementById('promoCarouselStage');
+            const videoEl = document.getElementById('promoCarouselVideo');
+            const progressEl = document.getElementById('promoProgressFill');
+            if (!section || !videoEl) return;
+
+            const res = await window.NavanPromoVideos.getPromoVideos({ includeInactive: false });
+            promoVideosList = res.items || [];
+            if (promoVideosList.length === 0) {
+                section.hidden = true;
+                return;
+            }
+
+            videoEl.addEventListener('timeupdate', () => {
+                if (progressEl && videoEl.duration > 0) {
+                    const pct = Math.min(100, (videoEl.currentTime / videoEl.duration) * 100);
+                    progressEl.style.width = `${pct.toFixed(1)}%`;
+                }
+            });
+
+            videoEl.addEventListener('ended', () => {
+                if (promoVideosList.length > 1) {
+                    loadPromoSlide(promoCurrentIdx + 1, true, true);
+                } else {
+                    videoEl.currentTime = 0;
+                    videoEl.play().catch(() => {});
+                }
+            });
+
+            // Soporte deslizamiento tactil (swipe) en telefonos
+            if (stage) {
+                let touchStartX = 0;
+                stage.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].clientX;
+                }, { passive: true });
+                stage.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(dx) > 48 && promoVideosList.length > 1) {
+                        stepPromoCarousel(dx < 0 ? 1 : -1);
+                    }
+                }, { passive: true });
+            }
+
+            if ('IntersectionObserver' in window) {
+                const obs = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            promoIsVisible = entry.isIntersecting;
+                            if (promoIsVisible) {
+                                videoEl.play().catch(() => {});
+                            } else {
+                                videoEl.pause();
+                            }
+                        });
+                    },
+                    { threshold: 0.25 }
+                );
+                obs.observe(section);
+            }
+
+            loadPromoSlide(0, false, false);
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             cart = NavanStore.getCart();
             updateCartUI();
             loadCatalog();
+            initPromoCarousel();
         });
     </script>
 </body>

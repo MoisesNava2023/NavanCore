@@ -27,6 +27,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/store.js" defer></script>
+    <script src="js/promo-videos.js" defer></script>
 
     <style>
         /* =========================================================
@@ -715,8 +716,136 @@
                     <tbody id="adminTableBody"></tbody>
                 </table>
             </div>
+
+            <!-- SECCIÓN GESTOR DE VIDEOS PROMOCIONALES 16:9 (SUPABASE STORAGE) -->
+            <div style="margin-top:3rem; padding-top:2.2rem; border-top:1px solid var(--border-subtle);">
+                <div class="admin-top-bar" style="margin-bottom:1.25rem;">
+                    <div>
+                        <span class="section-tag">CARRUSEL PRINCIPAL 16:9</span>
+                        <h2 class="section-title" style="margin-bottom:0.25rem;">Videos Promocionales</h2>
+                        <p class="section-subtitle">Sube, reemplaza, oculta o activa videos de temporada (General, Black Friday, Navidad, Promociones) directo en Supabase.</p>
+                    </div>
+                    <div class="admin-actions-bar">
+                        <button type="button" class="btn-outline-dark" id="syncVideosBtn" onclick="handleSyncVideosToSupabase()">
+                            <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Subir Videos Locales a Supabase
+                        </button>
+                        <button type="button" class="btn-white" onclick="openVideoModal(null)">
+                            <i class="fa-solid fa-film" aria-hidden="true"></i> Nuevo Video
+                        </button>
+                    </div>
+                </div>
+
+                <div class="admin-toolbar" style="margin-bottom:0.9rem;">
+                    <div class="catalog-filters" id="adminVideoGroupFilters">
+                        <button type="button" class="filter-btn active" onclick="setAdminVideoGroup('all', this)">Todos</button>
+                        <button type="button" class="filter-btn" onclick="setAdminVideoGroup('normal', this)">Normales (Siempre)</button>
+                        <button type="button" class="filter-btn" onclick="setAdminVideoGroup('season', this)">Temporada (Navidad / Black Friday / Promos)</button>
+                    </div>
+                    <div style="font-size:0.82rem; color:var(--text-muted);" id="adminVideoActiveCount"></div>
+                </div>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Video 16:9</th>
+                                <th>Temporada</th>
+                                <th>Orden</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminVideosTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </main>
+
+    <!-- MODAL CREAR / EDITAR / REEMPLAZAR VIDEO PROMOCIONAL -->
+    <dialog class="nc-dialog" id="videoEditorModal" closedby="any" aria-labelledby="videoEditorTitle" style="max-width:min(94vw, 640px);">
+        <div class="dialog-header">
+            <h1 class="dialog-title" id="videoEditorTitle">Nuevo Video Promocional</h1>
+            <form method="dialog">
+                <button type="submit" class="dialog-close-btn" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="dialog-body">
+            <form class="admin-form" id="videoForm" onsubmit="handleSavePromoVideo(event)">
+                <input type="hidden" id="vidId">
+                <input type="hidden" id="vidSlug">
+
+                <div class="form-row-2">
+                    <div class="field-group">
+                        <label for="vidTitle">Título del video *</label>
+                        <input type="text" id="vidTitle" required placeholder="Ej: Black Friday NavanCore">
+                    </div>
+                    <div class="field-group">
+                        <label for="vidSeason">Temporada / Etiqueta *</label>
+                        <select id="vidSeason">
+                            <option value="General">General</option>
+                            <option value="Promociones">Promociones</option>
+                            <option value="Black Friday">Black Friday</option>
+                            <option value="Navidad">Navidad</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label for="vidSubtitle">Descripción breve (aparece debajo del carrusel)</label>
+                    <input type="text" id="vidSubtitle" placeholder="Ej: Envíos a tu puerta, garantía real y mejores precios.">
+                </div>
+
+                <div class="form-row-2">
+                    <div class="field-group">
+                        <label for="vidOrder">Orden en el carrusel</label>
+                        <input type="number" id="vidOrder" min="1" value="1">
+                    </div>
+                    <div class="field-group" style="justify-content:flex-end;">
+                        <label style="display:flex; align-items:center; gap:0.55rem; cursor:pointer; padding-top:0.6rem;">
+                            <input type="checkbox" id="vidActive" checked style="width:auto;">
+                            <span>Visible en el carrusel principal</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="images-manager">
+                    <div class="field-group">
+                        <label for="vidUrl">URL del video (.mp4) *</label>
+                        <input type="text" id="vidUrl" required placeholder="https://... o assets/videos/promos/mi-video.mp4">
+                    </div>
+                    <div class="img-upload-bar">
+                        <label class="upload-label-btn">
+                            <i class="fa-solid fa-upload" aria-hidden="true"></i> Subir / Reemplazar MP4 en Supabase
+                            <input type="file" accept="video/mp4,video/webm" hidden onchange="handlePromoVideoUpload(event)">
+                        </label>
+                        <span id="vidUploadHint" style="font-size:0.78rem; color:var(--text-muted);">Recomendado: 16:9 H.264 &lt; 10 MB</span>
+                    </div>
+                </div>
+
+                <div class="images-manager">
+                    <div class="field-group">
+                        <label for="vidPoster">URL de miniatura / póster (.jpg opcional)</label>
+                        <input type="text" id="vidPoster" placeholder="https://... o assets/videos/promos/mi-video.jpg">
+                    </div>
+                    <div class="img-upload-bar">
+                        <label class="upload-label-btn">
+                            <i class="fa-solid fa-image" aria-hidden="true"></i> Subir Póster JPG en Supabase
+                            <input type="file" accept="image/*" hidden onchange="handlePromoPosterUpload(event)">
+                        </label>
+                        <span id="posterUploadHint" style="font-size:0.78rem; color:var(--text-muted);">Portada instantánea mientras carga el video</span>
+                    </div>
+                </div>
+
+                <div class="form-footer-actions">
+                    <button type="button" class="btn-outline-dark" onclick="document.getElementById('videoEditorModal').close()">Cancelar</button>
+                    <button type="submit" class="btn-white" id="saveVidBtn">Guardar Video</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 
     <!-- MODAL CREAR / EDITAR PRODUCTO (CON MULTI-IMAGEN) -->
     <dialog class="nc-dialog" id="editorModal" closedby="any" aria-labelledby="editorTitle" style="max-width:min(94vw, 680px);">
@@ -1077,6 +1206,208 @@
 
             renderAdminCategories();
             renderAdminTable();
+            await loadAdminVideos();
+        }
+
+        /* ===== GESTIÓN DE VIDEOS PROMOCIONALES 16:9 ===== */
+        let allPromoVideos = [];
+        let adminVideoGroup = 'all';
+        const videoEditorModal = document.getElementById('videoEditorModal');
+
+        function setAdminVideoGroup(group, btnEl) {
+            adminVideoGroup = group;
+            document.querySelectorAll('#adminVideoGroupFilters .filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderAdminVideosTable();
+        }
+
+        async function loadAdminVideos() {
+            if (!window.NavanPromoVideos) return;
+            const res = await NavanPromoVideos.getPromoVideos({ includeInactive: true });
+            allPromoVideos = res.items || [];
+            renderAdminVideosTable();
+        }
+
+        function renderAdminVideosTable() {
+            const tbody = document.getElementById('adminVideosTableBody');
+            const countEl = document.getElementById('adminVideoActiveCount');
+            if (!tbody) return;
+
+            const activeTotal = allPromoVideos.filter(v => v.active).length;
+            if (countEl) {
+                countEl.innerHTML = `<strong>${activeTotal}</strong> de ${allPromoVideos.length} visibles actualmente en el carrusel`;
+            }
+
+            const filtered = allPromoVideos.filter(v => {
+                const isNormal = !v.season || v.season === 'General';
+                if (adminVideoGroup === 'normal') return isNormal;
+                if (adminVideoGroup === 'season') return !isNormal;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                    ${allPromoVideos.length === 0
+                        ? 'No hay videos en Supabase todavía. Usa <strong>"Subir Videos Locales a Supabase"</strong> para subir los 6 videos listos.'
+                        : 'No hay videos en este grupo.'}
+                </td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(v => `
+                <tr>
+                    <td>
+                        <div class="admin-prod-cell">
+                            <img src="${v.poster_url || 'assets/logo.png'}" alt="${v.title}" class="admin-prod-thumb" style="width:76px; height:44px; object-fit:cover; padding:0;" onerror="this.src='assets/logo.png'">
+                            <div>
+                                <div class="admin-prod-name">${v.title}</div>
+                                <div class="admin-prod-sub" style="max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${v.subtitle || v.video_url}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="product-category" style="margin:0;">${v.season || 'General'}</span></td>
+                    <td><strong>#${v.sort_order}</strong></td>
+                    <td>
+                        <button type="button" class="status-tag ${v.active ? '' : 'hidden-item'}" onclick="togglePromoVideoVisibility(${v.id})" style="cursor:pointer; border-color:${v.active ? 'rgba(16,185,129,0.55)' : 'var(--border-subtle)'}; color:${v.active ? '#10b981' : 'var(--text-muted)'};" title="Clic para cambiar entre Visible y Oculto">
+                            <i class="fa-solid ${v.active ? 'fa-eye' : 'fa-eye-slash'}" aria-hidden="true"></i>
+                            ${v.active ? 'Visible' : 'Oculto'}
+                        </button>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="mini-action-btn" onclick="openVideoModal(${v.id})" title="Editar o reemplazar MP4">
+                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="mini-action-btn" onclick="togglePromoVideoVisibility(${v.id})" title="${v.active ? 'Ocultar del carrusel' : 'Mostrar en carrusel'}">
+                                <i class="fa-solid ${v.active ? 'fa-eye-slash' : 'fa-eye'}" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="mini-action-btn danger" onclick="handleDeletePromoVideo(${v.id})" title="Eliminar video">
+                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openVideoModal(id) {
+            const v = id ? allPromoVideos.find(x => Number(x.id) === Number(id)) : null;
+            document.getElementById('videoEditorTitle').textContent = v ? 'Editar / Reemplazar Video' : 'Nuevo Video Promocional';
+            document.getElementById('vidId').value = v ? v.id : '';
+            document.getElementById('vidSlug').value = v ? (v.slug || '') : '';
+            document.getElementById('vidTitle').value = v ? v.title : '';
+            document.getElementById('vidSeason').value = v ? (v.season || 'General') : 'General';
+            document.getElementById('vidSubtitle').value = v ? (v.subtitle || '') : '';
+            document.getElementById('vidOrder').value = v ? (v.sort_order || 1) : (allPromoVideos.length + 1);
+            document.getElementById('vidActive').checked = v ? v.active : true;
+            document.getElementById('vidUrl').value = v ? v.video_url : '';
+            document.getElementById('vidPoster').value = v ? (v.poster_url || '') : '';
+            videoEditorModal.showModal();
+        }
+
+        async function handlePromoVideoUpload(e) {
+            const file = (e.target.files || [])[0];
+            if (!file) return;
+            const hint = document.getElementById('vidUploadHint');
+            hint.textContent = 'Subiendo video MP4 a Supabase...';
+            try {
+                const res = await NavanPromoVideos.uploadPromoFile(file, 'videos');
+                document.getElementById('vidUrl').value = res.url;
+                showToast('Video MP4 subido correctamente a Supabase');
+            } catch (err) {
+                showToast('Error al subir MP4: ' + err.message);
+            } finally {
+                hint.textContent = 'Recomendado: 16:9 H.264 < 10 MB';
+                e.target.value = '';
+            }
+        }
+
+        async function handlePromoPosterUpload(e) {
+            const file = (e.target.files || [])[0];
+            if (!file) return;
+            const hint = document.getElementById('posterUploadHint');
+            hint.textContent = 'Subiendo póster JPG...';
+            try {
+                const res = await NavanPromoVideos.uploadPromoFile(file, 'posters');
+                document.getElementById('vidPoster').value = res.url;
+                showToast('Póster subido correctamente');
+            } catch (err) {
+                showToast('Error al subir póster: ' + err.message);
+            } finally {
+                hint.textContent = 'Portada instantánea mientras carga el video';
+                e.target.value = '';
+            }
+        }
+
+        async function handleSavePromoVideo(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveVidBtn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+            try {
+                const idVal = document.getElementById('vidId').value;
+                await NavanPromoVideos.savePromoVideo({
+                    id: idVal ? Number(idVal) : null,
+                    slug: document.getElementById('vidSlug').value.trim(),
+                    title: document.getElementById('vidTitle').value.trim(),
+                    season: document.getElementById('vidSeason').value,
+                    subtitle: document.getElementById('vidSubtitle').value.trim(),
+                    sort_order: Number(document.getElementById('vidOrder').value) || 1,
+                    active: document.getElementById('vidActive').checked,
+                    video_url: document.getElementById('vidUrl').value.trim(),
+                    poster_url: document.getElementById('vidPoster').value.trim()
+                });
+                videoEditorModal.close();
+                await loadAdminVideos();
+                showToast('Video promocional guardado');
+            } catch (err) {
+                showToast('Error al guardar video: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Guardar Video';
+            }
+        }
+
+        async function togglePromoVideoVisibility(id) {
+            const v = allPromoVideos.find(x => Number(x.id) === Number(id));
+            if (!v) return;
+            try {
+                await NavanPromoVideos.savePromoVideo({ ...v, active: !v.active });
+                await loadAdminVideos();
+                showToast(v.active ? 'Video ocultado del carrusel' : 'Video activado en el carrusel');
+            } catch (err) {
+                showToast('Error: ' + err.message);
+            }
+        }
+
+        async function handleDeletePromoVideo(id) {
+            const v = allPromoVideos.find(x => Number(x.id) === Number(id));
+            if (!v) return;
+            if (!confirm(`¿Eliminar "${v.title}" del carrusel?`)) return;
+            try {
+                await NavanPromoVideos.deletePromoVideo(id);
+                await loadAdminVideos();
+                showToast('Video eliminado');
+            } catch (err) {
+                showToast('Error al eliminar: ' + err.message);
+            }
+        }
+
+        async function handleSyncVideosToSupabase() {
+            const btn = document.getElementById('syncVideosBtn');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            try {
+                const count = await NavanPromoVideos.syncLocalPromosToSupabase((msg) => {
+                    btn.textContent = msg;
+                });
+                await loadAdminVideos();
+                showToast(`${count} videos subidos y registrados en Supabase`);
+            } catch (err) {
+                showToast('Error al subir videos (verifica haber ejecutado supabase_schema.sql): ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
         }
 
         function renderAdminCategories() {
